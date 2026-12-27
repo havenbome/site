@@ -5,1546 +5,699 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Маша & Рома — Вместе с 24.12.2026</title>
 <style>
-  :root {
-    --bg-gradient: linear-gradient(145deg, #ffeaf1 0%, #ffd9e6 48%, #f8e8f8 100%);
-    --card-bg: rgba(255, 255, 255, 0.86);
-    --border-soft: rgba(244, 63, 94, 0.16);
-    --pink-pill: #ffe0e8;
-    --pink-accent: #e11d48;
-    --pink-heart: #f43f5e;
-    --text-main: #1e1b2e;
-    --text-muted: #64607a;
-    --surface-sub: rgba(255, 245, 248, 0.88);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-    background: var(--bg-gradient);
-    background-attachment: fixed;
-    color: var(--text-main);
-    line-height: 1.5;
-    padding: max(20px, env(safe-area-inset-top)) 14px max(64px, env(safe-area-inset-bottom));
-    min-height: 100vh;
-    position: relative;
-    overflow-x: hidden;
-  }
-
-  .hearts-bg-layer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-
-  .bg-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(65px);
-    opacity: 0.6;
-  }
-
-  .orb-1 {
-    width: 340px;
-    height: 340px;
-    background: #ffb3c6;
-    top: -90px;
-    left: -90px;
-  }
-
-  .orb-2 {
-    width: 300px;
-    height: 300px;
-    background: #ffc8dd;
-    bottom: 8%;
-    right: -70px;
-  }
-
-  .bg-heart {
-    position: absolute;
-    bottom: -120px;
-    animation: floatUpHeart linear infinite;
-    will-change: transform, opacity;
-  }
-
-  .bg-heart svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .paused .bg-heart,
-  .paused .center-heart-cluster,
-  .paused .orbit-heart,
-  .paused .floating-center-heart {
-    animation-play-state: paused !important;
-  }
-
-  @keyframes floatUpHeart {
-    0% {
-      transform: translateY(0) translateX(0) rotate(var(--rot-start, -10deg)) scale(0.92);
-      opacity: 0;
-    }
-    12% {
-      opacity: var(--h-op, 0.85);
-    }
-    50% {
-      transform: translateY(-55vh) translateX(var(--sway, 18px)) rotate(var(--rot-mid, 8deg)) scale(1);
-    }
-    88% {
-      opacity: var(--h-op, 0.85);
-    }
-    100% {
-      transform: translateY(-118vh) translateX(calc(var(--sway, 18px) * -0.6)) rotate(var(--rot-end, 20deg)) scale(1.06);
-      opacity: 0;
-    }
-  }
-
-  .app-wrapper {
-    position: relative;
-    z-index: 1;
-    max-width: 740px;
-    margin: 0 auto;
-    background: var(--card-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1.5px solid rgba(255, 255, 255, 0.92);
-    border-radius: 26px;
-    overflow: hidden;
-    box-shadow:
-      0 20px 50px rgba(190, 24, 93, 0.11),
-      0 4px 16px rgba(15, 23, 42, 0.04);
-  }
-
-  .hero-banner {
-    position: relative;
-    height: 225px;
-    background: linear-gradient(135deg, rgba(255, 245, 247, 0.9) 0%, rgba(255, 224, 234, 0.92) 55%, rgba(255, 209, 224, 0.9) 100%);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 1px solid var(--border-soft);
-  }
-
-  .hero-badge {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(244, 63, 94, 0.18);
-    padding: 7px 15px;
-    border-radius: 999px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--text-main);
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.1);
-    z-index: 3;
-  }
-
-  .hero-badge span.heart-icon {
-    color: var(--pink-accent);
-    animation: miniBeat 1.5s ease-in-out infinite;
-  }
-
-  @keyframes miniBeat {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.22); }
-  }
-
-  .top-right-controls {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 3;
-  }
-
-  .sync-pill {
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(244, 63, 94, 0.16);
-    padding: 6px 11px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    cursor: pointer;
-  }
-
-  .sync-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #94a3b8;
-  }
-
-  .sync-dot.online {
-    background: #10b981;
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
-  }
-
-  .sync-dot.local {
-    background: #f59e0b;
-  }
-
-  .pause-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(244, 63, 94, 0.16);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--text-main);
-    font-size: 0.82rem;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-  }
-
-  .hearts-stage {
-    position: relative;
-    width: 240px;
-    height: 160px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-  }
-
-  .center-heart-cluster {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: floatCluster 3.6s ease-in-out infinite;
-  }
-
-  @keyframes floatCluster {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-8px) scale(1.03); }
-  }
-
-  .orbit-heart {
-    position: absolute;
-    animation: orbitPulse 2.8s ease-in-out infinite alternate;
-  }
-
-  @keyframes orbitPulse {
-    0% { transform: translate(0, 0) scale(0.95); }
-    100% { transform: translate(var(--tx, 4px), var(--ty, -6px)) scale(1.08); }
-  }
-
-  .section {
-    padding: 22px 24px;
-    border-bottom: 1px solid var(--border-soft);
-  }
-
-  .section:last-child {
-    border-bottom: none;
-  }
-
-  .section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: var(--text-main);
-  }
-
-  .counter-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .counter-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .date-pill {
-    background: linear-gradient(135deg, #ffe0e8 0%, #ffd1de 100%);
-    color: var(--pink-accent);
-    font-size: 0.84rem;
-    font-weight: 700;
-    padding: 5px 13px;
-    border-radius: 999px;
-    border: 1px solid rgba(225, 29, 72, 0.14);
-  }
-
-  .couple-names {
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: var(--text-main);
-  }
-
-  .edit-names-btn {
-    background: #fff5f7;
-    border: 1px solid rgba(244, 63, 94, 0.16);
-    color: var(--pink-accent);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border-radius: 10px;
-  }
-
-  .timer-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-  }
-
-  .timer-box {
-    background: linear-gradient(180deg, #ffffff 0%, #fff7f9 100%);
-    border: 1px solid rgba(244, 63, 94, 0.14);
-    border-radius: 16px;
-    padding: 15px 8px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.04);
-  }
-
-  .timer-num {
-    font-size: 1.65rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, #e11d48, #fb7185);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .timer-label {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-top: 4px;
-    font-weight: 500;
-  }
-
-  .compliment-card {
-    background: linear-gradient(135deg, rgba(255, 245, 247, 0.9) 0%, rgba(253, 242, 248, 0.9) 100%);
-    border: 1px solid rgba(244, 63, 94, 0.15);
-    border-radius: 16px;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-
-  .compliment-text-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--text-main);
-    flex: 1;
-  }
-
-  .compliment-heart {
-    color: var(--pink-accent);
-    font-size: 1.05rem;
-    flex-shrink: 0;
-  }
-
-  .btn-soft-pink {
-    background: #ffffff;
-    color: var(--pink-accent);
-    border: 1px solid rgba(225, 29, 72, 0.2);
-    padding: 9px 15px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.06);
-    white-space: nowrap;
-  }
-
-  .photo-card-frame {
-    background: #ffffff;
-    border: 1px solid var(--border-soft);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.05);
-  }
-
-  .dual-photo-stage {
-    background: radial-gradient(circle at 50% 45%, #fff5f8 0%, #ffe3ec 100%);
-    min-height: 260px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 16px 26px;
-    position: relative;
-  }
-
-  .circles-pair {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 32px;
-    position: relative;
-    padding-top: 24px;
-  }
-
-  .floating-center-heart {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 2.35rem;
-    line-height: 1;
-    color: #ef3b5b;
-    filter: drop-shadow(0 6px 12px rgba(239, 59, 91, 0.28));
-    animation: heartBeat 1.8s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  @keyframes heartBeat {
-    0%, 100% { transform: translateX(-50%) scale(1); }
-    50% { transform: translateX(-50%) scale(1.16); }
-  }
-
-  .avatar-circle-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .avatar-circle {
-    width: 146px;
-    height: 146px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.65);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    overflow: hidden;
-    position: relative;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 10px 25px rgba(225, 29, 72, 0.12);
-  }
-
-  .avatar-circle.left-ring {
-    border: 4px solid #f4728c;
-  }
-
-  .avatar-circle.right-ring {
-    border: 4px solid #e11d48;
-  }
-
-  .avatar-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: #9f3a54;
-    padding: 10px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    gap: 4px;
-  }
-
-  .avatar-placeholder span.plus-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: #ffe4ec;
-    color: #e11d48;
-    font-size: 1.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 2px;
-  }
-
-  .avatar-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
-  }
-
-  .avatar-circle.has-img .avatar-placeholder {
-    display: none;
-  }
-
-  .avatar-circle.has-img img {
-    display: block;
-  }
-
-  .avatar-hover-hint {
-    position: absolute;
-    inset: 0;
-    background: rgba(30, 27, 46, 0.45);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-
-  .avatar-circle.has-img:hover .avatar-hover-hint {
-    opacity: 1;
-  }
-
-  .avatar-name-tag {
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: #881337;
-    background: rgba(255, 255, 255, 0.88);
-    padding: 4px 14px;
-    border-radius: 999px;
-    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.08);
-  }
-
-  .photo-footer {
-    padding: 14px 18px;
-    background: #ffffff;
-    border-top: 1px solid var(--border-soft);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .photo-caption-title {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--text-main);
-  }
-
-  .photo-caption-sub {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
-
-  .icon-round-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #fff5f7;
-    border: 1px solid rgba(244, 63, 94, 0.16);
-    color: var(--pink-accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .watch-form-box {
-    background: var(--surface-sub);
-    border: 1px solid var(--border-soft);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 18px;
-  }
-
-  .watch-form-row {
-    display: grid;
-    grid-template-columns: 1fr 135px 110px auto;
-    gap: 10px;
-    align-items: end;
-    margin-bottom: 10px;
-  }
-
-  .field-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .field-label {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .form-control {
-    height: 44px;
-    padding: 0 13px;
-    border-radius: 12px;
-    border: 1px solid #e2d6dc;
-    background: #ffffff;
-    font-size: 16px;
-    color: var(--text-main);
-    font-family: inherit;
-    outline: none;
-    width: 100%;
-  }
-
-  .form-control:focus {
-    border-color: var(--pink-heart);
-    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
-  }
-
-  .note-row .form-control {
-    height: 40px;
-    font-size: 16px;
-  }
-
-  .btn-primary-pink {
-    height: 44px;
-    padding: 0 20px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-    color: #fff;
-    border: none;
-    font-size: 0.94rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.24);
-    white-space: nowrap;
-  }
-
-  .watch-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .watch-card {
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .watch-card-main {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .watch-title-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .watch-title {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--text-main);
-    word-break: break-word;
-  }
-
-  .format-badge {
-    background: var(--pink-pill);
-    color: var(--pink-accent);
-    font-size: 0.74rem;
-    font-weight: 700;
-    padding: 2px 9px;
-    border-radius: 999px;
-    flex-shrink: 0;
-  }
-
-  .watch-desc {
-    font-size: 0.84rem;
-    color: var(--text-muted);
-    word-break: break-word;
-  }
-
-  .watch-card-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-  }
-
-  .hearts-rating {
-    display: flex;
-    gap: 3px;
-    font-size: 0.88rem;
-  }
-
-  .heart-on {
-    color: var(--pink-heart);
-  }
-
-  .heart-off {
-    color: #e2e8f0;
-  }
-
-  .remove-item-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: #fff5f7;
-    border: none;
-    color: #9f3a54;
-    font-size: 0.9rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(30, 27, 46, 0.48);
-    backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 50;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-box {
-    background: #fff;
-    border-radius: 20px;
-    padding: 22px;
-    width: 100%;
-    max-width: 380px;
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .modal-box h3 {
-    font-size: 1.08rem;
-    color: var(--text-main);
-  }
-
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  @media (max-width: 640px) {
-    body {
-      padding: max(10px, env(safe-area-inset-top)) 10px max(48px, env(safe-area-inset-bottom));
-    }
-
-    .app-wrapper {
-      border-radius: 22px;
-    }
-
-    .hero-banner {
-      height: 190px;
-    }
-
-    .hero-badge {
-      top: 12px;
-      left: 12px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-    }
-
-    .top-right-controls {
-      top: 12px;
-      right: 12px;
-    }
-
-    .pause-btn {
-      width: 34px;
-      height: 34px;
-    }
-
-    .section {
-      padding: 18px 16px;
-    }
-
-    .timer-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .timer-box {
-      padding: 12px 8px;
-      border-radius: 14px;
-    }
-
-    .timer-num {
-      font-size: 1.5rem;
-    }
-
-    .compliment-card {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-      padding: 14px;
-    }
-
-    .btn-soft-pink {
-      width: 100%;
-      text-align: center;
-      padding: 10px;
-    }
-
-    .dual-photo-stage {
-      min-height: 220px;
-      padding: 26px 12px 22px;
-    }
-
-    .circles-pair {
-      gap: 18px;
-      padding-top: 22px;
-    }
-
-    .floating-center-heart {
-      font-size: 2rem;
-      top: -10px;
-    }
-
-    .avatar-circle {
-      width: 124px;
-      height: 124px;
-    }
-
-    .watch-form-box {
-      padding: 14px;
-    }
-
-    .watch-form-row {
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .watch-form-row .field-group:first-child {
-      grid-column: 1 / -1;
-    }
-
-    .watch-form-row .btn-primary-pink {
-      grid-column: 1 / -1;
-      width: 100%;
-      margin-top: 2px;
-    }
-
-    .watch-card {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 14px;
-    }
-
-    .watch-card-right {
-      width: 100%;
-      justify-content: space-between;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(244, 63, 94, 0.14);
-    }
-  }
-
-  @media (max-width: 360px) {
-    .avatar-circle {
-      width: 108px;
-      height: 108px;
-    }
-    .circles-pair {
-      gap: 12px;
-    }
-  }
+:root{--bg:linear-gradient(145deg,#ffeaf1 0%,#ffd9e6 50%,#f8e8f8 100%);--card:rgba(255,255,255,.88);--bdr:rgba(244,63,94,.16);--pill:#ffe0e8;--acc:#e11d48;--hrt:#f43f5e;--txt:#1e1b2e;--mut:#64607a;--sub:rgba(255,245,248,.9)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--bg);background-attachment:fixed;color:var(--txt);line-height:1.5;padding:max(20px,env(safe-area-inset-top)) 14px max(60px,env(safe-area-inset-bottom));min-height:100vh;overflow-x:hidden}
+.hearts-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(65px);opacity:.6}
+.o1{width:340px;height:340px;background:#ffb3c6;top:-90px;left:-90px}
+.o2{width:300px;height:300px;background:#ffc8dd;bottom:8%;right:-70px}
+.bgh{position:absolute;bottom:-120px;animation:fup linear infinite;will-change:transform,opacity}
+.bgh svg{width:100%;height:100%;display:block}
+.paused .bgh,.paused .c-cl,.paused .o-h,.paused .f-hrt{animation-play-state:paused!important}
+@keyframes fup{0%{transform:translateY(0) translateX(0) rotate(var(--rs,-10deg)) scale(.92);opacity:0}12%{opacity:var(--op,.85)}50%{transform:translateY(-55vh) translateX(var(--sw,18px)) rotate(var(--rm,8deg)) scale(1)}88%{opacity:var(--op,.85)}100%{transform:translateY(-118vh) translateX(calc(var(--sw,18px)*-.6)) rotate(var(--re,20deg)) scale(1.06);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:740px;margin:0 auto;background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.92);border-radius:26px;overflow:hidden;box-shadow:0 20px 50px rgba(190,24,93,.11),0 4px 16px rgba(15,23,42,.04)}
+.hero{position:relative;height:220px;background:linear-gradient(135deg,rgba(255,245,247,.9),rgba(255,224,234,.92),rgba(255,209,224,.9));overflow:hidden;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--bdr)}
+.badge{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.94);border:1px solid rgba(244,63,94,.18);padding:7px 15px;border-radius:999px;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 6px 16px rgba(225,29,72,.1);z-index:3}
+.badge .hi{color:var(--acc);animation:beat 1.5s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+.ctrls{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px;z-index:3}
+.spill{background:rgba(255,255,255,.94);border:1px solid rgba(244,63,94,.16);padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px;cursor:pointer}
+.sdot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.sdot.on{background:#10b981;box-shadow:0 0 8px rgba(16,185,129,.6)}
+.sdot.loc{background:#f59e0b}
+.pbtn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.94);border:1px solid rgba(244,63,94,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.82rem}
+.c-cl{animation:fcl 3.6s ease-in-out infinite}
+@keyframes fcl{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.03)}}
+.o-h{animation:opul 2.8s ease-in-out infinite alternate}
+@keyframes opul{0%{transform:translate(0,0) scale(.95)}100%{transform:translate(var(--tx,4px),var(--ty,-6px)) scale(1.08)}}
+.sec{padding:22px 24px;border-bottom:1px solid var(--bdr)}
+.sec:last-child{border-bottom:none}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.st{display:flex;align-items:center;gap:8px;font-size:1.02rem;font-weight:700}
+.ch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.cl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dpill{background:linear-gradient(135deg,#ffe0e8,#ffd1de);color:var(--acc);font-size:.84rem;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid rgba(225,29,72,.14)}
+.cnames{font-size:1.12rem;font-weight:800}
+.ebtn{background:#fff5f7;border:1px solid rgba(244,63,94,.16);color:var(--acc);font-size:.84rem;font-weight:600;cursor:pointer;padding:6px 12px;border-radius:10px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tbox{background:linear-gradient(180deg,#fff,#fff7f9);border:1px solid rgba(244,63,94,.14);border-radius:16px;padding:15px 8px;text-align:center}
+.tnum{font-size:1.65rem;font-weight:800;background:linear-gradient(135deg,#e11d48,#fb7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15;font-variant-numeric:tabular-nums}
+.tlbl{font-size:.8rem;color:var(--mut);margin-top:4px;font-weight:500}
+.ccard{background:linear-gradient(135deg,rgba(255,245,247,.9),rgba(253,242,248,.9));border:1px solid rgba(244,63,94,.15);border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ctext{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:500;flex:1}
+.bsoft{background:#fff;color:var(--acc);border:1px solid rgba(225,29,72,.2);padding:9px 15px;border-radius:12px;font-size:.85rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.pframe{background:#fff;border:1px solid var(--bdr);border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(225,29,72,.05)}
+.pstage{background:radial-gradient(circle at 50% 45%,#fff5f8,#ffe3ec);min-height:260px;display:flex;align-items:center;justify-content:center;padding:32px 16px 26px;position:relative}
+.cpair{display:flex;align-items:center;justify-content:center;gap:32px;position:relative;padding-top:24px}
+.f-hrt{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:2.35rem;line-height:1;color:#ef3b5b;filter:drop-shadow(0 6px 12px rgba(239,59,91,.28));animation:hbeat 1.8s ease-in-out infinite;pointer-events:none;z-index:2}
+@keyframes hbeat{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.16)}}
+.awrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.acirc{width:146px;height:146px;border-radius:50%;background:rgba(255,255,255,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;box-shadow:0 10px 25px rgba(225,29,72,.12)}
+.acirc.lring{border:4px solid #f4728c}
+.acirc.rring{border:4px solid #e11d48}
+.aplace{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9f3a54;font-size:.8rem;font-weight:600;gap:4px}
+.aplace span.plus{width:32px;height:32px;border-radius:50%;background:#ffe4ec;color:var(--acc);font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+.acirc img{width:100%;height:100%;object-fit:cover;display:none}
+.acirc.has img{display:block}
+.acirc.has .aplace{display:none}
+.ahint{position:absolute;inset:0;background:rgba(30,27,46,.48);color:#fff;font-size:.76rem;font-weight:600;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;text-align:center;padding:8px}
+.acirc.has:hover .ahint{opacity:1}
+.atag{font-size:.86rem;font-weight:700;color:#881337;background:rgba(255,255,255,.88);padding:4px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(225,29,72,.08)}
+.pfoot{padding:14px 18px;background:#fff;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ibtn{width:36px;height:36px;border-radius:50%;background:#fff5f7;border:1px solid rgba(244,63,94,.16);color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.wbox{background:var(--sub);border:1px solid var(--bdr);border-radius:16px;padding:16px;margin-bottom:18px}
+.wrow{display:grid;grid-template-columns:1fr 135px 110px auto;gap:10px;align-items:end;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:.82rem;font-weight:600;color:var(--mut)}
+.fc{height:44px;padding:0 13px;border-radius:12px;border:1px solid #e2d6dc;background:#fff;font-size:16px;color:var(--txt);font-family:inherit;outline:none;width:100%}
+.fc:focus{border-color:var(--hrt);box-shadow:0 0 0 3px rgba(244,63,94,.12)}
+.bprim{height:44px;padding:0 20px;border-radius:12px;background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;border:none;font-size:.94rem;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(225,29,72,.24);white-space:nowrap}
+.wlist{display:flex;flex-direction:column;gap:10px}
+.wcard{background:rgba(255,255,255,.95);border:1px solid var(--bdr);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fbadge{background:var(--pill);color:var(--acc);font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px}
+.rbtn{width:30px;height:30px;border-radius:8px;background:#fff5f7;border:none;color:#9f3a54;cursor:pointer}
+.mback{position:fixed;inset:0;background:rgba(30,27,46,.58);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mback.open{display:flex}
+.mbox{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:400px;box-shadow:0 24px 48px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:14px}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap}
+
+/* Cropper Modal */
+.crop-area{width:260px;height:260px;margin:0 auto;border-radius:20px;background:#181524;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.crop-area:active{cursor:grabbing}
+.crop-ring{position:absolute;inset:12px;border-radius:50%;border:3px solid #f43f5e;box-shadow:0 0 0 999px rgba(15,12,24,.58);pointer-events:none;z-index:2}
+.zoom-row{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.zoom-row input[type=range]{flex:1;accent-color:#e11d48;height:6px;cursor:pointer}
+.crop-tip{font-size:.8rem;color:var(--mut);text-align:center}
+
+@media(max-width:640px){
+  body{padding:max(10px,env(safe-area-inset-top)) 10px max(48px,env(safe-area-inset-bottom))}
+  .hero{height:190px}
+  .sec{padding:18px 16px}
+  .tgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .ccard{flex-direction:column;align-items:stretch}
+  .bsoft{width:100%;text-align:center}
+  .cpair{gap:18px}
+  .acirc{width:124px;height:124px}
+  .wrow{grid-template-columns:1fr 1fr}
+  .wrow .fg:first-child,.wrow .bprim{grid-column:1/-1;width:100%}
+  .wcard{flex-direction:column;align-items:flex-start}
+  .wcard-r{width:100%;display:flex;justify-content:space-between;padding-top:8px;border-top:1px dashed rgba(244,63,94,.14)}
+}
 </style>
 </head>
 <body>
 
-<div class="hearts-bg-layer" id="heartsBgLayer">
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-</div>
+<div class="hearts-bg" id="heartsBg"><div class="orb o1"></div><div class="orb o2"></div></div>
 
-<div class="app-wrapper">
-  <!-- 1. Hero Banner -->
-  <div class="hero-banner" id="heroBanner">
-    <div class="hero-badge">
-      <span class="heart-icon">❤</span>
-      <span id="badgeNames">Маша + Рома</span>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge"><span class="hi">❤</span><span id="badgeNames">Маша + Рома</span></div>
+    <div class="ctrls">
+      <div class="spill" onclick="pullState(true)"><span class="sdot loc" id="sdot"></span><span id="stxt">Подключение...</span></div>
+      <button type="button" class="pbtn" id="pbtn">❚❚</button>
     </div>
-
-    <div class="top-right-controls">
-      <div class="sync-pill" id="syncPill" title="Нажмите, чтобы синхронизировать" onclick="manualRefresh()">
-        <span class="sync-dot local" id="syncDot"></span>
-        <span id="syncText">Подключение...</span>
-      </div>
-      <button type="button" class="pause-btn" id="pauseBtn" title="Пауза / Старт анимации">❚❚</button>
-    </div>
-
-    <div class="hearts-stage">
-      <div class="center-heart-cluster">
-        <svg width="210" height="130" viewBox="0 0 210 130">
-          <defs>
-            <radialGradient id="mainHeartGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#ff8fa3"/>
-              <stop offset="45%" stop-color="#e11d48"/>
-              <stop offset="100%" stop-color="#881337"/>
-            </radialGradient>
-            <radialGradient id="subHeartGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#ffb3c1"/>
-              <stop offset="55%" stop-color="#fb7185"/>
-              <stop offset="100%" stop-color="#be123c"/>
-            </radialGradient>
-            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#9f1239" flood-opacity="0.22"/>
-            </filter>
-          </defs>
-
-          <g class="orbit-heart" style="--tx: -5px; --ty: -4px;">
-            <path fill="url(#subHeartGrad)" opacity="0.88" transform="translate(52, 42) rotate(-18) scale(0.34)"
-              d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
-          </g>
-          <g class="orbit-heart" style="--tx: 6px; --ty: 5px;">
-            <path fill="url(#subHeartGrad)" opacity="0.88" transform="translate(128, 52) rotate(22) scale(0.32)"
-              d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
-          </g>
-          <circle cx="46" cy="66" r="5" fill="#fb7185" opacity="0.65"/>
-          <circle cx="162" cy="44" r="4.5" fill="#f43f5e" opacity="0.7"/>
-          <circle cx="152" cy="76" r="6" fill="#fda4af" opacity="0.75"/>
-
-          <path filter="url(#softShadow)" fill="url(#mainHeartGrad)" transform="translate(72, 28) rotate(-8) scale(0.68)"
-            d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
-        </svg>
-      </div>
+    <div class="c-cl">
+      <svg width="210" height="130" viewBox="0 0 210 130">
+        <defs>
+          <radialGradient id="mh" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff8fa3"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></radialGradient>
+          <radialGradient id="sh" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffb3c1"/><stop offset="55%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/></radialGradient>
+        </defs>
+        <g class="o-h" style="--tx:-5px;--ty:-4px"><path fill="url(#sh)" opacity=".88" transform="translate(52,42) rotate(-18) scale(.34)" d="M50 88C22 68 8 50 8 32 8 18 19 8 32 8 41 8 47 13 50 19 53 13 59 8 68 8 81 8 92 18 92 32 92 50 78 68 50 88Z"/></g>
+        <g class="o-h" style="--tx:6px;--ty:5px"><path fill="url(#sh)" opacity=".88" transform="translate(128,52) rotate(22) scale(.32)" d="M50 88C22 68 8 50 8 32 8 18 19 8 32 8 41 8 47 13 50 19 53 13 59 8 68 8 81 8 92 18 92 32 92 50 78 68 50 88Z"/></g>
+        <circle cx="46" cy="66" r="5" fill="#fb7185" opacity=".65"/><circle cx="162" cy="44" r="4.5" fill="#f43f5e" opacity=".7"/><circle cx="152" cy="76" r="6" fill="#fda4af" opacity=".75"/>
+        <path fill="url(#mh)" transform="translate(72,28) rotate(-8) scale(.68)" d="M50 88C22 68 8 50 8 32 8 18 19 8 32 8 41 8 47 13 50 19 53 13 59 8 68 8 81 8 92 18 92 32 92 50 78 68 50 88Z"/>
+      </svg>
     </div>
   </div>
 
-  <!-- 2. Relationship Counter -->
-  <div class="section">
-    <div class="counter-header">
-      <div class="counter-left">
-        <span class="date-pill">Вместе с 24.12.2026</span>
-        <span class="couple-names" id="headerNames">Маша &amp; Рома</span>
-      </div>
-      <button type="button" class="edit-names-btn" onclick="openNamesModal()">✎ Имена</button>
+  <div class="sec">
+    <div class="ch">
+      <div class="cl"><span class="dpill">Вместе с 24.12.2026</span><span class="cnames" id="hNames">Маша &amp; Рома</span></div>
+      <button type="button" class="ebtn" onclick="openNames()">✎ Имена</button>
     </div>
-
-    <div class="timer-grid">
-      <div class="timer-box">
-        <div class="timer-num" id="tDays">0</div>
-        <div class="timer-label" id="lDays">дней</div>
-      </div>
-      <div class="timer-box">
-        <div class="timer-num" id="tHours">0</div>
-        <div class="timer-label" id="lHours">часов</div>
-      </div>
-      <div class="timer-box">
-        <div class="timer-num" id="tMinutes">0</div>
-        <div class="timer-label" id="lMinutes">минут</div>
-      </div>
-      <div class="timer-box">
-        <div class="timer-num" id="tSeconds">0</div>
-        <div class="timer-label" id="lSeconds">секунд</div>
-      </div>
+    <div class="tgrid">
+      <div class="tbox"><div class="tnum" id="tD">0</div><div class="tlbl" id="lD">дней</div></div>
+      <div class="tbox"><div class="tnum" id="tH">0</div><div class="tlbl" id="lH">часов</div></div>
+      <div class="tbox"><div class="tnum" id="tM">0</div><div class="tlbl" id="lM">минут</div></div>
+      <div class="tbox"><div class="tnum" id="tS">0</div><div class="tlbl" id="lS">секунд</div></div>
     </div>
   </div>
 
-  <!-- 3. Compliment Bar -->
-  <div class="section">
-    <div class="compliment-card">
-      <div class="compliment-text-wrap">
-        <span class="compliment-heart">❤</span>
-        <span id="complimentText">«С тобой даже самый обычный вечер становится особенным»</span>
-      </div>
-      <button type="button" class="btn-soft-pink" onclick="nextCompliment()">Ещё комплимент</button>
+  <div class="sec">
+    <div class="ccard">
+      <div class="ctext"><span style="color:var(--acc)">❤</span><span id="ctext">«С тобой даже самый обычный вечер становится особенным»</span></div>
+      <button type="button" class="bsoft" onclick="nextComp()">Ещё комплимент</button>
     </div>
   </div>
 
-  <!-- 4. Dual Circle Photos -->
-  <div class="section">
-    <div class="section-heading">
-      <div class="section-title">
-        <span style="color: var(--pink-accent);">📸</span>
-        <span>Наше совместное фото</span>
-      </div>
-    </div>
-
-    <div class="photo-card-frame">
-      <div class="dual-photo-stage">
-        <div class="circles-pair">
-          <div class="floating-center-heart">❤</div>
-
-          <div class="avatar-circle-wrap">
-            <div class="avatar-circle left-ring" id="circleLeft" onclick="document.getElementById('fileLeft').click()" title="Выбрать фото">
-              <div class="avatar-placeholder">
-                <span class="plus-icon">+</span>
-                <span>Фото</span>
-              </div>
-              <img id="imgLeft" alt="Фото 1">
-              <div class="avatar-hover-hint">Заменить</div>
+  <div class="sec">
+    <div class="sh"><div class="st"><span>📸</span><span>Наше совместное фото</span></div></div>
+    <div class="pframe">
+      <div class="pstage">
+        <div class="cpair">
+          <div class="f-hrt">❤</div>
+          <div class="awrap">
+            <div class="acirc lring" id="cL" onclick="onCircleClick('avatarLeft','fL')">
+              <div class="aplace"><span class="plus">+</span><span>Фото</span></div>
+              <img id="iL" alt="Фото 1">
+              <div class="ahint">Изменить / подвинуть</div>
             </div>
-            <span class="avatar-name-tag" id="tagName1">Маша</span>
-            <input type="file" id="fileLeft" accept="image/*" style="display: none;">
+            <span class="atag" id="tag1">Маша</span>
+            <input type="file" id="fL" accept="image/*" style="display:none">
           </div>
-
-          <div class="avatar-circle-wrap">
-            <div class="avatar-circle right-ring" id="circleRight" onclick="document.getElementById('fileRight').click()" title="Выбрать фото">
-              <div class="avatar-placeholder">
-                <span class="plus-icon">+</span>
-                <span>Фото</span>
-              </div>
-              <img id="imgRight" alt="Фото 2">
-              <div class="avatar-hover-hint">Заменить</div>
+          <div class="awrap">
+            <div class="acirc rring" id="cR" onclick="onCircleClick('avatarRight','fR')">
+              <div class="aplace"><span class="plus">+</span><span>Фото</span></div>
+              <img id="iR" alt="Фото 2">
+              <div class="ahint">Изменить / подвинуть</div>
             </div>
-            <span class="avatar-name-tag" id="tagName2">Рома</span>
-            <input type="file" id="fileRight" accept="image/*" style="display: none;">
+            <span class="atag" id="tag2">Рома</span>
+            <input type="file" id="fR" accept="image/*" style="display:none">
           </div>
         </div>
       </div>
-
-      <div class="photo-footer">
+      <div class="pfoot">
         <div>
-          <div class="photo-caption-title" id="photoCaptionTitle">Наше любимое совместное фото</div>
-          <div class="photo-caption-sub" id="photoCaptionSub">24.12.2026 • Маша и Рома</div>
+          <div style="font-size:.96rem;font-weight:700" id="capT">Наше любимое совместное фото</div>
+          <div style="font-size:.8rem;color:var(--mut)" id="capS">24.12.2026 • Маша и Рома</div>
         </div>
-        <button type="button" class="icon-round-btn" title="Изменить подпись" onclick="openCaptionModal()">✎</button>
+        <button type="button" class="ibtn" onclick="openCap()">✎</button>
       </div>
     </div>
   </div>
 
-  <!-- 5. Watched Together -->
-  <div class="section">
-    <div class="section-heading">
-      <div class="section-title">
-        <span style="color: var(--pink-accent);">🎬</span>
-        <span>Что мы смотрели вместе</span>
+  <div class="sec">
+    <div class="sh"><div class="st"><span>🎬</span><span>Что мы смотрели вместе</span></div></div>
+    <form id="wform" class="wbox">
+      <div class="wrow">
+        <div class="fg"><label class="fl">Фильм или сериал</label><input type="text" id="mTitle" class="fc" placeholder="Например, Твоё имя" required></div>
+        <div class="fg"><label class="fl">Формат</label><select id="mFmt" class="fc"><option>Фильм</option><option>Сериал</option><option>Аниме</option><option>Мультфильм</option></select></div>
+        <div class="fg"><label class="fl">Оценка</label><select id="mRat" class="fc"><option value="5">5 / 5</option><option value="4">4 / 5</option><option value="3">3 / 5</option><option value="2">2 / 5</option><option value="1">1 / 5</option></select></div>
+        <button type="submit" class="bprim">+ Добавить</button>
       </div>
-    </div>
-
-    <form id="watchForm" class="watch-form-box">
-      <div class="watch-form-row">
-        <div class="field-group">
-          <label class="field-label" for="movieTitle">Фильм или сериал</label>
-          <input type="text" id="movieTitle" class="form-control" placeholder="Например, Твоё имя" required>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="movieFormat">Формат</label>
-          <select id="movieFormat" class="form-control">
-            <option value="Фильм">Фильм</option>
-            <option value="Сериал">Сериал</option>
-            <option value="Аниме">Аниме</option>
-            <option value="Мультфильм">Мультфильм</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="movieRating">Оценка</label>
-          <select id="movieRating" class="form-control">
-            <option value="5">5 / 5</option>
-            <option value="4">4 / 5</option>
-            <option value="3">3 / 5</option>
-            <option value="2">2 / 5</option>
-            <option value="1">1 / 5</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-primary-pink">+ Добавить</button>
-      </div>
-      <div class="note-row">
-        <input type="text" id="movieNote" class="form-control" placeholder="Короткая заметка о просмотре (необязательно)...">
-      </div>
+      <input type="text" id="mNote" class="fc" style="height:40px" placeholder="Короткая заметка о просмотре (необязательно)...">
     </form>
-
-    <div class="watch-list" id="watchList"></div>
+    <div class="wlist" id="wlist"></div>
   </div>
 </div>
 
-<!-- Modals -->
-<div class="modal-backdrop" id="namesModal">
-  <div class="modal-box">
+<!-- Names Modal -->
+<div class="mback" id="mNames">
+  <div class="mbox">
     <h3>Изменить имена</h3>
-    <input type="text" id="inputName1" class="form-control" placeholder="Первое имя" value="Маша">
-    <input type="text" id="inputName2" class="form-control" placeholder="Второе имя" value="Рома">
-    <div class="modal-actions">
-      <button type="button" class="btn-soft-pink" onclick="closeModal('namesModal')">Отмена</button>
-      <button type="button" class="btn-primary-pink" onclick="saveNames()">Сохранить</button>
+    <input type="text" id="in1" class="fc" placeholder="Первое имя">
+    <input type="text" id="in2" class="fc" placeholder="Второе имя">
+    <div class="mact">
+      <button type="button" class="bsoft" onclick="closeM('mNames')">Отмена</button>
+      <button type="button" class="bprim" onclick="saveNames()">Сохранить</button>
     </div>
   </div>
 </div>
 
-<div class="modal-backdrop" id="captionModal">
-  <div class="modal-box">
+<!-- Caption Modal -->
+<div class="mback" id="mCap">
+  <div class="mbox">
     <h3>Подпись к фотографии</h3>
-    <input type="text" id="inputCaption" class="form-control" placeholder="Наше любимое совместное фото">
-    <div class="modal-actions">
-      <button type="button" class="btn-soft-pink" onclick="closeModal('captionModal')">Отмена</button>
-      <button type="button" class="btn-primary-pink" onclick="saveCaption()">Сохранить</button>
+    <input type="text" id="inCap" class="fc" placeholder="Наше любимое совместное фото">
+    <div class="mact">
+      <button type="button" class="bsoft" onclick="closeM('mCap')">Отмена</button>
+      <button type="button" class="bprim" onclick="saveCap()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Cropper Modal -->
+<div class="mback" id="mCrop">
+  <div class="mbox">
+    <h3>Настроить фото</h3>
+    <div class="crop-area" id="cropArea">
+      <canvas id="cropCanvas" width="260" height="260"></canvas>
+      <div class="crop-ring"></div>
+    </div>
+    <div class="zoom-row">
+      <span style="font-size:1.1rem;color:var(--mut)">−</span>
+      <input type="range" id="zoomSlider" min="0.5" max="3.5" step="0.02" value="1">
+      <span style="font-size:1.1rem;color:var(--mut)">+</span>
+    </div>
+    <div class="crop-tip">Двигай фото пальцем или мышкой, приближай ползунком</div>
+    <div class="mact" style="justify-content:space-between">
+      <button type="button" class="ebtn" id="pickOtherBtn">Другое фото</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="bsoft" onclick="closeM('mCrop')">Отмена</button>
+        <button type="button" class="bprim" onclick="applyCrop()">Сохранить</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  const GITHUB_OWNER = "havenbome";
-  const GITHUB_REPO  = "masha-roma";
-  const _k1 = "Z2l0aHViX3BhdF8xMUNXVVpaQlEwWG15Y1dSdFo2ckFrX1JMMzRHd1VDRlBwRW";
-  const _k2 = "9BV2djUkRmRkZlVERSMDY3YW9QRDkzVVo5djdPbUZLTFFGNEFBUTdhYkZXcWk0";
-  const GITHUB_TOKEN = atob(_k1 + _k2);
-  const GITHUB_FILE  = "data.json";
+const GH_OWNER = "havenbome";
+const GH_REPO  = "masha-roma";
+const GH_TOKEN = atob("Z2l0aHViX3BhdF8xMUNXVVpaQlEwWG15Y1dSdFo2ckFrX1JMMzRHd1VDRlBwRW" + "9BV2djUkRmRkZlVERSMDY3YW9QRDkzVVo5djdPbUZLTFFGNEFBUTdhYkZXcWk0");
+const GH_FILE  = "data.json";
 
-  const syncDot = document.getElementById("syncDot");
-  const syncText = document.getElementById("syncText");
-  let currentFileSha = null;
-  let isSyncing = false;
+const sdot = document.getElementById("sdot");
+const stxt = document.getElementById("stxt");
+let fileSha = null, syncing = false;
 
-  let appState = {
-    updatedAt: 0,
-    name1: localStorage.getItem("love_name1") || "Маша",
-    name2: localStorage.getItem("love_name2") || "Рома",
-    caption: localStorage.getItem("love_photo_caption") || "Наше любимое совместное фото",
-    avatarLeft: localStorage.getItem("love_avatar_left") || "",
-    avatarRight: localStorage.getItem("love_avatar_right") || "",
-    movies: JSON.parse(localStorage.getItem("love_movies_v2") || "null") || [
-      { title: "Ла-Ла Ленд", format: "Фильм", rating: 5, note: "Танцы под звёздами и любимый саундтрек" },
-      { title: "Очень странные дела", format: "Сериал", rating: 5, note: "Смотрели вечерами с горячим какао" },
-      { title: "Вечное сияние чистого разума", format: "Фильм", rating: 5, note: "Один из самых трогательных фильмов" }
-    ]
+let st = {
+  updatedAt: 0,
+  name1: localStorage.getItem("love_name1") || "Маша",
+  name2: localStorage.getItem("love_name2") || "Рома",
+  caption: localStorage.getItem("love_photo_caption") || "Наше любимое совместное фото",
+  avatarLeft: localStorage.getItem("love_avatar_left") || "",
+  avatarRight: localStorage.getItem("love_avatar_right") || "",
+  rawLeft: localStorage.getItem("love_raw_left") || "",
+  rawRight: localStorage.getItem("love_raw_right") || "",
+  movies: JSON.parse(localStorage.getItem("love_movies_v2") || "null") || [
+    { title: "Ла-Ла Ленд", format: "Фильм", rating: 5, note: "Танцы под звёздами и любимый саундтрек" },
+    { title: "Очень странные дела", format: "Сериал", rating: 5, note: "Смотрели вечерами с горячим какао" },
+    { title: "Вечное сияние чистого разума", format: "Фильм", rating: 5, note: "Один из самых трогательных фильмов" }
+  ]
+};
+
+function saveLoc() {
+  try {
+    localStorage.setItem("love_name1", st.name1);
+    localStorage.setItem("love_name2", st.name2);
+    localStorage.setItem("love_photo_caption", st.caption);
+    if (st.avatarLeft) localStorage.setItem("love_avatar_left", st.avatarLeft);
+    if (st.avatarRight) localStorage.setItem("love_avatar_right", st.avatarRight);
+    if (st.rawLeft) localStorage.setItem("love_raw_left", st.rawLeft);
+    if (st.rawRight) localStorage.setItem("love_raw_right", st.rawRight);
+    localStorage.setItem("love_movies_v2", JSON.stringify(st.movies));
+  } catch (e) {}
+}
+
+function toB64(s) {
+  const b = new TextEncoder().encode(s);
+  let bin = "";
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin);
+}
+
+function fromB64(b64) {
+  const bin = atob(b64.replace(/\s+/g, ""));
+  const b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(b);
+}
+
+function ghHdr() {
+  return {
+    "Authorization": "Bearer " + GH_TOKEN,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
   };
+}
 
-  function persistLocal() {
-    try {
-      localStorage.setItem("love_name1", appState.name1);
-      localStorage.setItem("love_name2", appState.name2);
-      localStorage.setItem("love_photo_caption", appState.caption);
-      if (appState.avatarLeft) localStorage.setItem("love_avatar_left", appState.avatarLeft);
-      if (appState.avatarRight) localStorage.setItem("love_avatar_right", appState.avatarRight);
-      localStorage.setItem("love_movies_v2", JSON.stringify(appState.movies));
-    } catch (e) {
-      console.warn("Local storage quota warning", e);
-    }
-  }
-
-  function utf8ToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    for (let i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i]);
-    }
-    return btoa(bin);
-  }
-
-  function base64ToUtf8(b64) {
-    const clean = b64.replace(/\s+/g, "");
-    const bin = atob(clean);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
-    return new TextDecoder().decode(bytes);
-  }
-
-  function ghHeaders() {
-    return {
-      "Authorization": `Bearer ${GITHUB_TOKEN}`,
-      "Accept": "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
-  }
-
-  async function pushState() {
-    appState.updatedAt = Date.now();
-    persistLocal();
-    renderAll();
-
-    isSyncing = true;
-    syncText.textContent = "Сохранение...";
-    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
-
-    try {
-      const headRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers: ghHeaders() });
-      if (headRes.ok) {
-        const headJson = await headRes.json();
-        currentFileSha = headJson.sha;
-      }
-
-      const bodyPayload = {
-        message: "Update couple data",
-        content: utf8ToBase64(JSON.stringify(appState, null, 2))
-      };
-      if (currentFileSha) {
-        bodyPayload.sha = currentFileSha;
-      }
-
-      const putRes = await fetch(apiUrl, {
-        method: "PUT",
-        headers: {
-          ...ghHeaders(),
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(bodyPayload)
-      });
-
-      if (!putRes.ok) throw new Error("GitHub PUT HTTP " + putRes.status);
-      const putJson = await putRes.json();
-      if (putJson.content && putJson.content.sha) {
-        currentFileSha = putJson.content.sha;
-      }
-
-      syncDot.className = "sync-dot online";
-      syncText.textContent = "Онлайн";
-    } catch (err) {
-      console.error("GitHub save error:", err);
-      syncDot.className = "sync-dot local";
-      syncText.textContent = "Ошибка сети";
-    } finally {
-      isSyncing = false;
-    }
-  }
-
-  async function pullState(isInitial = false) {
-    if (isSyncing) return;
-    if (isInitial) {
-      syncDot.className = "sync-dot local";
-      syncText.textContent = "Подключение...";
-    }
-
-    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}?t=${Date.now()}`;
-    try {
-      const res = await fetch(apiUrl, { headers: ghHeaders() });
-
-      if (res.status === 404) {
-        await pushState();
-        return;
-      }
-      if (!res.ok) throw new Error("GitHub GET HTTP " + res.status);
-
-      const json = await res.json();
-      currentFileSha = json.sha;
-
-      syncDot.className = "sync-dot online";
-      syncText.textContent = "Онлайн";
-
-      if (json.content) {
-        const parsed = JSON.parse(base64ToUtf8(json.content));
-        if (parsed && parsed.name1) {
-          if (!appState.updatedAt || (parsed.updatedAt && parsed.updatedAt > appState.updatedAt)) {
-            appState = {
-              updatedAt: parsed.updatedAt || Date.now(),
-              name1: parsed.name1 || "Маша",
-              name2: parsed.name2 || "Рома",
-              caption: parsed.caption || "Наше любимое совместное фото",
-              avatarLeft: parsed.avatarLeft || "",
-              avatarRight: parsed.avatarRight || "",
-              movies: Array.isArray(parsed.movies) ? parsed.movies : []
-            };
-            persistLocal();
-            renderAll();
-          }
-        }
-      }
-    } catch (err) {
-      console.error("GitHub fetch error:", err);
-      syncDot.className = "sync-dot local";
-      syncText.textContent = "Локально";
-    }
-  }
-
-  function manualRefresh() {
-    pullState(true);
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function renderAll() {
-    document.getElementById("badgeNames").textContent = `${appState.name1} + ${appState.name2}`;
-    document.getElementById("headerNames").textContent = `${appState.name1} & ${appState.name2}`;
-    document.getElementById("tagName1").textContent = appState.name1;
-    document.getElementById("tagName2").textContent = appState.name2;
-    document.getElementById("photoCaptionTitle").textContent = appState.caption;
-    document.getElementById("photoCaptionSub").textContent = `24.12.2026 • ${appState.name1} и ${appState.name2}`;
-
-    const circleLeft = document.getElementById("circleLeft");
-    const imgLeft = document.getElementById("imgLeft");
-    if (appState.avatarLeft) {
-      imgLeft.src = appState.avatarLeft;
-      circleLeft.classList.add("has-img");
-    } else {
-      circleLeft.classList.remove("has-img");
-    }
-
-    const circleRight = document.getElementById("circleRight");
-    const imgRight = document.getElementById("imgRight");
-    if (appState.avatarRight) {
-      imgRight.src = appState.avatarRight;
-      circleRight.classList.add("has-img");
-    } else {
-      circleRight.classList.remove("has-img");
-    }
-
-    const container = document.getElementById("watchList");
-    container.innerHTML = "";
-    (appState.movies || []).forEach((m, idx) => {
-      let heartsHtml = "";
-      for (let i = 1; i <= 5; i++) {
-        heartsHtml += `<span class="${i <= m.rating ? "heart-on" : "heart-off"}">❤</span>`;
-      }
-      const card = document.createElement("div");
-      card.className = "watch-card";
-      card.innerHTML = `
-        <div class="watch-card-main">
-          <div class="watch-title-line">
-            <span class="watch-title">${escapeHtml(m.title)}</span>
-            <span class="format-badge">${escapeHtml(m.format)}</span>
-          </div>
-          ${m.note ? `<div class="watch-desc">${escapeHtml(m.note)}</div>` : ""}
-        </div>
-        <div class="watch-card-right">
-          <div class="hearts-rating">${heartsHtml}</div>
-          <button type="button" class="remove-item-btn" title="Удалить">✕</button>
-        </div>
-      `;
-      card.querySelector(".remove-item-btn").addEventListener("click", () => {
-        appState.movies.splice(idx, 1);
-        pushState();
-      });
-      container.appendChild(card);
-    });
-  }
-
-  function openNamesModal() {
-    document.getElementById("inputName1").value = appState.name1;
-    document.getElementById("inputName2").value = appState.name2;
-    document.getElementById("namesModal").classList.add("open");
-  }
-
-  function saveNames() {
-    const n1 = document.getElementById("inputName1").value.trim();
-    const n2 = document.getElementById("inputName2").value.trim();
-    if (n1 && n2) {
-      appState.name1 = n1;
-      appState.name2 = n2;
-      pushState();
-    }
-    closeModal("namesModal");
-  }
-
-  function openCaptionModal() {
-    document.getElementById("inputCaption").value = appState.caption;
-    document.getElementById("captionModal").classList.add("open");
-  }
-
-  function saveCaption() {
-    const val = document.getElementById("inputCaption").value.trim();
-    if (val) {
-      appState.caption = val;
-      pushState();
-    }
-    closeModal("captionModal");
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
-  }
-
-  function bindAvatar(inputId, stateField) {
-    document.getElementById(inputId).addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxDim = 480;
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          appState[stateField] = canvas.toDataURL("image/jpeg", 0.82);
-          pushState();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  bindAvatar("fileLeft", "avatarLeft");
-  bindAvatar("fileRight", "avatarRight");
-
-  document.getElementById("watchForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const titleEl = document.getElementById("movieTitle");
-    const formatEl = document.getElementById("movieFormat");
-    const ratingEl = document.getElementById("movieRating");
-    const noteEl = document.getElementById("movieNote");
-
-    const title = titleEl.value.trim();
-    if (!title) return;
-
-    if (!Array.isArray(appState.movies)) appState.movies = [];
-    appState.movies.unshift({
-      title,
-      format: formatEl.value,
-      rating: Number(ratingEl.value),
-      note: noteEl.value.trim()
-    });
-    titleEl.value = "";
-    noteEl.value = "";
-    pushState();
-  });
-
-  const compliments = [
-    "«С тобой даже самый обычный вечер становится особенным»",
-    "«Каждая минута рядом с тобой — моё любимое время»",
-    "«Ты умеешь сделать так, чтобы на душе сразу стало тепло и спокойно»",
-    "«Лучшее решение в жизни — быть рядом с тобой с 24.12.2026»",
-    "«Обожаю наши разговоры, смех и все маленькие моменты вдвоём»"
-  ];
-  let cIndex = 0;
-  function nextCompliment() {
-    cIndex = (cIndex + 1) % compliments.length;
-    document.getElementById("complimentText").textContent = compliments[cIndex];
-  }
-
-  let isPaused = false;
-  document.getElementById("pauseBtn").addEventListener("click", () => {
-    isPaused = !isPaused;
-    document.body.classList.toggle("paused", isPaused);
-    document.getElementById("pauseBtn").textContent = isPaused ? "▶" : "❚❚";
-  });
-
-  const startDate = new Date(2026, 11, 24, 0, 0, 0);
-  function plural(n, forms) {
-    n = Math.abs(n) % 100;
-    const n1 = n % 10;
-    if (n > 10 && n < 20) return forms[2];
-    if (n1 > 1 && n1 < 5) return forms[1];
-    if (n1 === 1) return forms[0];
-    return forms[2];
-  }
-
-  function updateClock() {
-    const now = new Date();
-    const diff = Math.abs(now - startDate);
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / 1000 / 60) % 60);
-    const seconds = Math.floor((diff / 1000) % 60);
-
-    document.getElementById("tDays").textContent = days;
-    document.getElementById("tHours").textContent = hours;
-    document.getElementById("tMinutes").textContent = minutes;
-    document.getElementById("tSeconds").textContent = seconds;
-
-    document.getElementById("lDays").textContent = plural(days, ["день", "дня", "дней"]);
-    document.getElementById("lHours").textContent = plural(hours, ["час", "часа", "часов"]);
-    document.getElementById("lMinutes").textContent = plural(minutes, ["минута", "минуты", "минут"]);
-    document.getElementById("lSeconds").textContent = plural(seconds, ["секунда", "секунды", "секунд"]);
-  }
-  setInterval(updateClock, 1000);
-  updateClock();
-
-  (function initBackgroundHearts() {
-    const layer = document.getElementById("heartsBgLayer");
-    const isMobile = window.innerWidth <= 640;
-    const count = isMobile ? 16 : 26;
-    const palettes = [
-      { top: "#ffb3c6", mid: "#ff4d7d", bot: "#b51748" },
-      { top: "#ffc8dd", mid: "#ff7597", bot: "#c9184a" },
-      { top: "#ffccd5", mid: "#fb6f92", bot: "#a4133c" }
-    ];
-
-    for (let i = 0; i < count; i++) {
-      const heart = document.createElement("div");
-      heart.className = "bg-heart";
-      const p = palettes[i % palettes.length];
-      const gradId = `bgHeartGrad_${i}`;
-      const size = isMobile ? Math.floor(Math.random() * 44) + 22 : Math.floor(Math.random() * 68) + 26;
-      const isBlur = size > (isMobile ? 54 : 74) || Math.random() < 0.25;
-
-      heart.style.width = size + "px";
-      heart.style.height = size + "px";
-      heart.style.left = (Math.random() * 98) + "%";
-      heart.style.animationDuration = (Math.random() * 14 + 13) + "s";
-      heart.style.animationDelay = (-Math.random() * 24) + "s";
-      heart.style.setProperty("--h-op", isBlur ? "0.52" : "0.82");
-      heart.style.setProperty("--sway", (Math.random() * 36 - 18).toFixed(1) + "px");
-      heart.style.setProperty("--rot-start", (Math.random() * 30 - 15).toFixed(0) + "deg");
-      heart.style.setProperty("--rot-mid", (Math.random() * 30 - 15).toFixed(0) + "deg");
-      heart.style.setProperty("--rot-end", (Math.random() * 40 - 20).toFixed(0) + "deg");
-      heart.style.filter = isBlur ? "blur(3.5px)" : "drop-shadow(0 6px 12px rgba(201, 24, 74, 0.16))";
-
-      heart.innerHTML = `
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs>
-            <radialGradient id="${gradId}" cx="34%" cy="28%" r="68%">
-              <stop offset="0%" stop-color="${p.top}"/>
-              <stop offset="48%" stop-color="${p.mid}"/>
-              <stop offset="100%" stop-color="${p.bot}"/>
-            </radialGradient>
-          </defs>
-          <path fill="url(#${gradId})" d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
-          <ellipse cx="30" cy="26" rx="8" ry="4.5" transform="rotate(-32 30 26)" fill="rgba(255,255,255,0.45)"/>
-        </svg>
-      `;
-      layer.appendChild(heart);
-    }
-  })();
-
+async function pushState() {
+  st.updatedAt = Date.now();
+  saveLoc();
   renderAll();
-  pullState(true);
-  setInterval(() => pullState(false), 12000);
+  syncing = true;
+  stxt.textContent = "Сохранение...";
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
+  try {
+    const hr = await fetch(`${url}?t=${Date.now()}`, { headers: ghHdr() });
+    if (hr.ok) { const hj = await hr.json(); fileSha = hj.sha; }
+    const cloudPayload = {
+      updatedAt: st.updatedAt,
+      name1: st.name1,
+      name2: st.name2,
+      caption: st.caption,
+      avatarLeft: st.avatarLeft,
+      avatarRight: st.avatarRight,
+      movies: st.movies
+    };
+    const body = { message: "Update couple data", content: toB64(JSON.stringify(cloudPayload)) };
+    if (fileSha) body.sha = fileSha;
+    const pr = await fetch(url, {
+      method: "PUT",
+      headers: { ...ghHdr(), "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!pr.ok) throw new Error(pr.status);
+    const pj = await pr.json();
+    if (pj.content && pj.content.sha) fileSha = pj.content.sha;
+    sdot.className = "sdot on";
+    stxt.textContent = "Онлайн";
+  } catch (e) {
+    sdot.className = "sdot loc";
+    stxt.textContent = "Локально";
+  } finally {
+    syncing = false;
+  }
+}
+
+async function pullState(init = false) {
+  if (syncing) return;
+  if (init) { sdot.className = "sdot loc"; stxt.textContent = "Подключение..."; }
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}?t=${Date.now()}`;
+  try {
+    const r = await fetch(url, { headers: ghHdr() });
+    if (r.status === 404) { await pushState(); return; }
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    fileSha = j.sha;
+    sdot.className = "sdot on";
+    stxt.textContent = "Онлайн";
+    if (j.content) {
+      const p = JSON.parse(fromB64(j.content));
+      if (p && p.name1 && (!st.updatedAt || (p.updatedAt && p.updatedAt > st.updatedAt))) {
+        st.updatedAt = p.updatedAt || Date.now();
+        st.name1 = p.name1 || "Маша";
+        st.name2 = p.name2 || "Рома";
+        st.caption = p.caption || "Наше любимое совместное фото";
+        st.avatarLeft = p.avatarLeft || "";
+        st.avatarRight = p.avatarRight || "";
+        st.movies = Array.isArray(p.movies) ? p.movies : [];
+        saveLoc();
+        renderAll();
+      }
+    }
+  } catch (e) {
+    sdot.className = "sdot loc";
+    stxt.textContent = "Локально";
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function renderAll() {
+  document.getElementById("badgeNames").textContent = `${st.name1} + ${st.name2}`;
+  document.getElementById("hNames").textContent = `${st.name1} & ${st.name2}`;
+  document.getElementById("tag1").textContent = st.name1;
+  document.getElementById("tag2").textContent = st.name2;
+  document.getElementById("capT").textContent = st.caption;
+  document.getElementById("capS").textContent = `24.12.2026 • ${st.name1} и ${st.name2}`;
+
+  const cL = document.getElementById("cL"), iL = document.getElementById("iL");
+  if (st.avatarLeft) { iL.src = st.avatarLeft; cL.classList.add("has"); } else cL.classList.remove("has");
+
+  const cR = document.getElementById("cR"), iR = document.getElementById("iR");
+  if (st.avatarRight) { iR.src = st.avatarRight; cR.classList.add("has"); } else cR.classList.remove("has");
+
+  const box = document.getElementById("wlist");
+  box.innerHTML = "";
+  (st.movies || []).forEach((m, idx) => {
+    let h = "";
+    for (let i = 1; i <= 5; i++) h += `<span style="color:${i <= m.rating ? '#f43f5e' : '#e2e8f0'}">❤</span>`;
+    const d = document.createElement("div");
+    d.className = "wcard";
+    d.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:.98rem;font-weight:700">${esc(m.title)}</span>
+          <span class="fbadge">${esc(m.format)}</span>
+        </div>
+        ${m.note ? `<div style="font-size:.84rem;color:var(--mut)">${esc(m.note)}</div>` : ""}
+      </div>
+      <div class="wcard-r" style="display:flex;align-items:center;gap:12px">
+        <div style="display:flex;gap:3px;font-size:.88rem">${h}</div>
+        <button type="button" class="rbtn">✕</button>
+      </div>`;
+    d.querySelector(".rbtn").onclick = () => { st.movies.splice(idx, 1); pushState(); };
+    box.appendChild(d);
+  });
+}
+
+/* --- Photo Cropper Logic --- */
+let activeField = "avatarLeft";
+let activeInputId = "fL";
+let cropImg = null;
+let cropScale = 1, baseScale = 1, offX = 0, offY = 0;
+let dragging = false, dragStartX = 0, dragStartY = 0;
+let pinchStartDist = 0, pinchStartScale = 1;
+
+const cropCanvas = document.getElementById("cropCanvas");
+const cropCtx = cropCanvas.getContext("2d");
+const cropArea = document.getElementById("cropArea");
+const zoomSlider = document.getElementById("zoomSlider");
+
+function onCircleClick(field, inputId) {
+  activeField = field;
+  activeInputId = inputId;
+  const rawKey = field === "avatarLeft" ? "rawLeft" : "rawRight";
+  const existingSrc = st[rawKey] || st[field];
+  if (existingSrc) {
+    openCropperWithSrc(existingSrc);
+  } else {
+    document.getElementById(inputId).click();
+  }
+}
+
+document.getElementById("pickOtherBtn").onclick = () => {
+  document.getElementById(activeInputId).click();
+};
+
+function bindFileInput(inputId, field) {
+  document.getElementById(inputId).addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    activeField = field;
+    activeInputId = inputId;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const tmp = new Image();
+      tmp.onload = () => {
+        const c = document.createElement("canvas");
+        const maxSide = 900;
+        let w = tmp.width, h = tmp.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(tmp, 0, 0, w, h);
+        const compressedRaw = c.toDataURL("image/jpeg", 0.85);
+        if (field === "avatarLeft") st.rawLeft = compressedRaw;
+        else st.rawRight = compressedRaw;
+        openCropperWithSrc(compressedRaw);
+      };
+      tmp.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+}
+bindFileInput("fL", "avatarLeft");
+bindFileInput("fR", "avatarRight");
+
+function openCropperWithSrc(src) {
+  const img = new Image();
+  img.onload = () => {
+    cropImg = img;
+    const ringDiameter = 236;
+    baseScale = Math.max(ringDiameter / img.width, ringDiameter / img.height);
+    cropScale = 1;
+    offX = 0;
+    offY = 0;
+    zoomSlider.value = "1";
+    document.getElementById("mCrop").classList.add("open");
+    drawCrop();
+  };
+  img.src = src;
+}
+
+function drawCrop() {
+  if (!cropImg) return;
+  const cw = cropCanvas.width, ch = cropCanvas.height;
+  cropCtx.clearRect(0, 0, cw, ch);
+  const s = baseScale * cropScale;
+  const dw = cropImg.width * s;
+  const dh = cropImg.height * s;
+  const dx = cw / 2 - dw / 2 + offX;
+  const dy = ch / 2 - dh / 2 + offY;
+  cropCtx.drawImage(cropImg, dx, dy, dw, dh);
+}
+
+zoomSlider.addEventListener("input", () => {
+  cropScale = parseFloat(zoomSlider.value);
+  drawCrop();
+});
+
+cropArea.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 0.08 : -0.08;
+  cropScale = Math.min(3.5, Math.max(0.5, cropScale + delta));
+  zoomSlider.value = cropScale.toFixed(2);
+  drawCrop();
+}, { passive: false });
+
+cropArea.addEventListener("mousedown", (e) => {
+  dragging = true;
+  dragStartX = e.clientX - offX;
+  dragStartY = e.clientY - offY;
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (!dragging) return;
+  offX = e.clientX - dragStartX;
+  offY = e.clientY - dragStartY;
+  drawCrop();
+});
+
+window.addEventListener("mouseup", () => { dragging = false; });
+
+cropArea.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 1) {
+    dragging = true;
+    dragStartX = e.touches[0].clientX - offX;
+    dragStartY = e.touches[0].clientY - offY;
+  } else if (e.touches.length === 2) {
+    dragging = false;
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    pinchStartDist = Math.hypot(dx, dy);
+    pinchStartScale = cropScale;
+  }
+}, { passive: false });
+
+cropArea.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+  if (e.touches.length === 1 && dragging) {
+    offX = e.touches[0].clientX - dragStartX;
+    offY = e.touches[0].clientY - dragStartY;
+    drawCrop();
+  } else if (e.touches.length === 2 && pinchStartDist > 0) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const dist = Math.hypot(dx, dy);
+    cropScale = Math.min(3.5, Math.max(0.5, pinchStartScale * (dist / pinchStartDist)));
+    zoomSlider.value = cropScale.toFixed(2);
+    drawCrop();
+  }
+}, { passive: false });
+
+cropArea.addEventListener("touchend", () => { dragging = false; pinchStartDist = 0; });
+
+function applyCrop() {
+  if (!cropImg) return;
+  const outSize = 440;
+  const ringDiameter = 236;
+  const ratio = outSize / ringDiameter;
+
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = outSize;
+  outCanvas.height = outSize;
+  const octx = outCanvas.getContext("2d");
+
+  octx.fillStyle = "#ffe3ec";
+  octx.fillRect(0, 0, outSize, outSize);
+
+  const s = baseScale * cropScale * ratio;
+  const dw = cropImg.width * s;
+  const dh = cropImg.height * s;
+  const dx = outSize / 2 - dw / 2 + offX * ratio;
+  const dy = outSize / 2 - dh / 2 + offY * ratio;
+
+  octx.drawImage(cropImg, dx, dy, dw, dh);
+  st[activeField] = outCanvas.toDataURL("image/jpeg", 0.82);
+  closeM("mCrop");
+  pushState();
+}
+
+/* --- Modals & Form --- */
+function openNames() {
+  document.getElementById("in1").value = st.name1;
+  document.getElementById("in2").value = st.name2;
+  document.getElementById("mNames").classList.add("open");
+}
+function saveNames() {
+  const n1 = document.getElementById("in1").value.trim(), n2 = document.getElementById("in2").value.trim();
+  if (n1 && n2) { st.name1 = n1; st.name2 = n2; pushState(); }
+  closeM("mNames");
+}
+function openCap() {
+  document.getElementById("inCap").value = st.caption;
+  document.getElementById("mCap").classList.add("open");
+}
+function saveCap() {
+  const v = document.getElementById("inCap").value.trim();
+  if (v) { st.caption = v; pushState(); }
+  closeM("mCap");
+}
+function closeM(id) { document.getElementById(id).classList.remove("open"); }
+
+document.getElementById("wform").onsubmit = (e) => {
+  e.preventDefault();
+  const t = document.getElementById("mTitle"), f = document.getElementById("mFmt"), r = document.getElementById("mRat"), n = document.getElementById("mNote");
+  if (!t.value.trim()) return;
+  st.movies.unshift({ title: t.value.trim(), format: f.value, rating: Number(r.value), note: n.value.trim() });
+  t.value = ""; n.value = "";
+  pushState();
+};
+
+const comps = [
+  "«С тобой даже самый обычный вечер становится особенным»",
+  "«Каждая минута рядом с тобой — моё любимое время»",
+  "«Ты умеешь сделать так, чтобы на душе сразу стало тепло и спокойно»",
+  "«Лучшее решение в жизни — быть рядом с тобой с 24.12.2026»",
+  "«Обожаю наши разговоры, смех и все маленькие моменты вдвоём»"
+];
+let ci = 0;
+function nextComp() { ci = (ci + 1) % comps.length; document.getElementById("ctext").textContent = comps[ci]; }
+
+let paused = false;
+document.getElementById("pbtn").onclick = () => {
+  paused = !paused;
+  document.body.classList.toggle("paused", paused);
+  document.getElementById("pbtn").textContent = paused ? "▶" : "❚❚";
+};
+
+const startD = new Date(2026, 11, 24, 0, 0, 0);
+function plur(n, f) { n = Math.abs(n) % 100; const n1 = n % 10; return (n > 10 && n < 20) ? f[2] : (n1 > 1 && n1 < 5) ? f[1] : (n1 === 1) ? f[0] : f[2]; }
+function tick() {
+  const d = Math.abs(new Date() - startD);
+  const days = Math.floor(d / 86400000), hrs = Math.floor((d / 3600000) % 24), mins = Math.floor((d / 60000) % 60), secs = Math.floor((d / 1000) % 60);
+  document.getElementById("tD").textContent = days;
+  document.getElementById("tH").textContent = hrs;
+  document.getElementById("tM").textContent = mins;
+  document.getElementById("tS").textContent = secs;
+  document.getElementById("lD").textContent = plur(days, ["день","дня","дней"]);
+  document.getElementById("lH").textContent = plur(hrs, ["час","часа","часов"]);
+  document.getElementById("lM").textContent = plur(mins, ["минута","минуты","минут"]);
+  document.getElementById("lS").textContent = plur(secs, ["секунда","секунды","секунд"]);
+}
+setInterval(tick, 1000); tick();
+
+(function bgHearts() {
+  const layer = document.getElementById("heartsBg");
+  const mob = window.innerWidth <= 640;
+  const cnt = mob ? 15 : 24;
+  const pals = [
+    ["#ffb3c6","#ff4d7d","#b51748"],
+    ["#ffc8dd","#ff7597","#c9184a"],
+    ["#ffccd5","#fb6f92","#a4133c"]
+  ];
+  for (let i = 0; i < cnt; i++) {
+    const h = document.createElement("div");
+    h.className = "bgh";
+    const p = pals[i % 3], gid = "bgG" + i;
+    const sz = mob ? Math.floor(Math.random()*42)+22 : Math.floor(Math.random()*64)+26;
+    const bl = sz > (mob ? 52 : 70) || Math.random() < .25;
+    h.style.width = sz + "px"; h.style.height = sz + "px";
+    h.style.left = (Math.random()*98) + "%";
+    h.style.animationDuration = (Math.random()*14+13) + "s";
+    h.style.animationDelay = (-Math.random()*24) + "s";
+    h.style.setProperty("--op", bl ? ".52" : ".82");
+    h.style.setProperty("--sw", (Math.random()*36-18).toFixed(1) + "px");
+    h.style.setProperty("--rs", (Math.random()*30-15).toFixed(0) + "deg");
+    h.style.setProperty("--rm", (Math.random()*30-15).toFixed(0) + "deg");
+    h.style.setProperty("--re", (Math.random()*40-20).toFixed(0) + "deg");
+    h.style.filter = bl ? "blur(3.5px)" : "drop-shadow(0 6px 12px rgba(201,24,74,.16))";
+    h.innerHTML = `<svg viewBox="0 0 100 100"><defs><radialGradient id="${gid}" cx="34%" cy="28%" r="68%"><stop offset="0%" stop-color="${p[0]}"/><stop offset="48%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/></radialGradient></defs><path fill="url(#${gid})" d="M50 88C22 68 8 50 8 32 8 18 19 8 32 8 41 8 47 13 50 19 53 13 59 8 68 8 81 8 92 18 92 32 92 50 78 68 50 88Z"/><ellipse cx="30" cy="26" rx="8" ry="4.5" transform="rotate(-32 30 26)" fill="rgba(255,255,255,.45)"/></svg>`;
+    layer.appendChild(h);
+  }
+})();
+
+renderAll();
+pullState(true);
+setInterval(() => pullState(false), 12000);
 </script>
 </body>
 </html>
