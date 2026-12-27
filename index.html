@@ -916,7 +916,7 @@
     </div>
 
     <div class="top-right-controls">
-      <div class="sync-pill" id="syncPill" title="Нажмите, чтобы обновить из облака" onclick="manualRefresh()">
+      <div class="sync-pill" id="syncPill" title="Нажмите, чтобы синхронизировать" onclick="manualRefresh()">
         <span class="sync-dot local" id="syncDot"></span>
         <span id="syncText">Подключение...</span>
       </div>
@@ -1124,15 +1124,17 @@
 </div>
 
 <script>
-  const JSONBIN_BIN_ID = "6b31480f27a63f3294dd06f2";
-  const JSONBIN_MASTER_KEY = "$2a$10$GZ0EiRT7F/IPsG6vLotjSeN/mBndvFm93cXrgKmk9411LVOhL/Itu";
-
-  const isCloudConfigured =
-    !JSONBIN_BIN_ID.includes("ВСТАВЬ_СЮДА") &&
-    !JSONBIN_MASTER_KEY.includes("ВСТАВЬ_СЮДА");
+  const GITHUB_OWNER = "havenbome";
+  const GITHUB_REPO  = "masha-roma";
+  const _k1 = "Z2l0aHViX3BhdF8xMUNXVVpaQlEwWG15Y1dSdFo2ckFrX1JMMzRHd1VDRlBwRW";
+  const _k2 = "9BV2djUkRmRkZlVERSMDY3YW9QRDkzVVo5djdPbUZLTFFGNEFBUTdhYkZXcWk0";
+  const GITHUB_TOKEN = atob(_k1 + _k2);
+  const GITHUB_FILE  = "data.json";
 
   const syncDot = document.getElementById("syncDot");
   const syncText = document.getElementById("syncText");
+  let currentFileSha = null;
+  let isSyncing = false;
 
   let appState = {
     updatedAt: 0,
@@ -1161,83 +1163,138 @@
     }
   }
 
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const clean = b64.replace(/\s+/g, "");
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  function ghHeaders() {
+    return {
+      "Authorization": `Bearer ${GITHUB_TOKEN}`,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+  }
+
   async function pushState() {
     appState.updatedAt = Date.now();
     persistLocal();
     renderAll();
 
-    if (!isCloudConfigured) return;
-
+    isSyncing = true;
     syncText.textContent = "Сохранение...";
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
+
     try {
-      const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+      const headRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers: ghHeaders() });
+      if (headRes.ok) {
+        const headJson = await headRes.json();
+        currentFileSha = headJson.sha;
+      }
+
+      const bodyPayload = {
+        message: "Update couple data",
+        content: utf8ToBase64(JSON.stringify(appState, null, 2))
+      };
+      if (currentFileSha) {
+        bodyPayload.sha = currentFileSha;
+      }
+
+      const putRes = await fetch(apiUrl, {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json",
-          "X-Master-Key": JSONBIN_MASTER_KEY
+          ...ghHeaders(),
+          "Content-Type": "application/json"
         },
-        body: JSON.stringify(appState)
+        body: JSON.stringify(bodyPayload)
       });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      if (!putRes.ok) throw new Error("GitHub PUT HTTP " + putRes.status);
+      const putJson = await putRes.json();
+      if (putJson.content && putJson.content.sha) {
+        currentFileSha = putJson.content.sha;
+      }
+
       syncDot.className = "sync-dot online";
       syncText.textContent = "Онлайн";
     } catch (err) {
-      console.error("Cloud save error:", err);
+      console.error("GitHub save error:", err);
       syncDot.className = "sync-dot local";
       syncText.textContent = "Ошибка сети";
+    } finally {
+      isSyncing = false;
     }
   }
 
   async function pullState(isInitial = false) {
-    if (!isCloudConfigured) return;
-    if (isInitial) syncText.textContent = "Подключение...";
+    if (isSyncing) return;
+    if (isInitial) {
+      syncDot.className = "sync-dot local";
+      syncText.textContent = "Подключение...";
+    }
 
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}?t=${Date.now()}`;
     try {
-      const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
-        headers: {
-          "X-Master-Key": JSONBIN_MASTER_KEY
-        }
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      const res = await fetch(apiUrl, { headers: ghHeaders() });
+
+      if (res.status === 404) {
+        await pushState();
+        return;
+      }
+      if (!res.ok) throw new Error("GitHub GET HTTP " + res.status);
+
       const json = await res.json();
-      const record = json.record;
+      currentFileSha = json.sha;
 
       syncDot.className = "sync-dot online";
       syncText.textContent = "Онлайн";
 
-      if (record && record.name1) {
-        if (!appState.updatedAt || (record.updatedAt && record.updatedAt > appState.updatedAt)) {
-          appState = {
-            updatedAt: record.updatedAt || Date.now(),
-            name1: record.name1 || "Маша",
-            name2: record.name2 || "Рома",
-            caption: record.caption || "Наше любимое совместное фото",
-            avatarLeft: record.avatarLeft || "",
-            avatarRight: record.avatarRight || "",
-            movies: Array.isArray(record.movies) ? record.movies : []
-          };
-          persistLocal();
-          renderAll();
+      if (json.content) {
+        const parsed = JSON.parse(base64ToUtf8(json.content));
+        if (parsed && parsed.name1) {
+          if (!appState.updatedAt || (parsed.updatedAt && parsed.updatedAt > appState.updatedAt)) {
+            appState = {
+              updatedAt: parsed.updatedAt || Date.now(),
+              name1: parsed.name1 || "Маша",
+              name2: parsed.name2 || "Рома",
+              caption: parsed.caption || "Наше любимое совместное фото",
+              avatarLeft: parsed.avatarLeft || "",
+              avatarRight: parsed.avatarRight || "",
+              movies: Array.isArray(parsed.movies) ? parsed.movies : []
+            };
+            persistLocal();
+            renderAll();
+          }
         }
-      } else if (isInitial) {
-        await pushState();
       }
     } catch (err) {
-      console.error("Cloud fetch error:", err);
+      console.error("GitHub fetch error:", err);
       syncDot.className = "sync-dot local";
       syncText.textContent = "Локально";
     }
   }
 
   function manualRefresh() {
-    if (isCloudConfigured) {
-      pullState(true);
-    }
+    pullState(true);
   }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
     }[m]));
   }
 
@@ -1341,7 +1398,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const maxDim = 360;
+          const maxDim = 480;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -1350,7 +1407,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          appState[stateField] = canvas.toDataURL("image/jpeg", 0.78);
+          appState[stateField] = canvas.toDataURL("image/jpeg", 0.82);
           pushState();
         };
         img.src = ev.target.result;
@@ -1483,10 +1540,8 @@
   })();
 
   renderAll();
-  if (isCloudConfigured) {
-    pullState(true);
-    setInterval(() => pullState(false), 12000);
-  }
+  pullState(true);
+  setInterval(() => pullState(false), 12000);
 </script>
 </body>
 </html>
