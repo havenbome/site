@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Маша & Рома — Вместе с 24.12.2026</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(145deg, #ffeaf1 0%, #ffd9e6 48%, #f8e8f8 100%);
+    --card-bg: rgba(255, 255, 255, 0.86);
+    --border-soft: rgba(244, 63, 94, 0.16);
+    --pink-pill: #ffe0e8;
+    --pink-accent: #e11d48;
+    --pink-heart: #f43f5e;
+    --text-main: #1e1b2e;
+    --text-muted: #64607a;
+    --surface-sub: rgba(255, 245, 248, 0.88);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: max(20px, env(safe-area-inset-top)) 14px max(64px, env(safe-area-inset-bottom));
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .hearts-bg-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(65px);
+    opacity: 0.6;
+  }
+
+  .orb-1 {
+    width: 340px;
+    height: 340px;
+    background: #ffb3c6;
+    top: -90px;
+    left: -90px;
+  }
+
+  .orb-2 {
+    width: 300px;
+    height: 300px;
+    background: #ffc8dd;
+    bottom: 8%;
+    right: -70px;
+  }
+
+  .bg-heart {
+    position: absolute;
+    bottom: -120px;
+    animation: floatUpHeart linear infinite;
+    will-change: transform, opacity;
+  }
+
+  .bg-heart svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .paused .bg-heart,
+  .paused .center-heart-cluster,
+  .paused .orbit-heart,
+  .paused .floating-center-heart {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes floatUpHeart {
+    0% {
+      transform: translateY(0) translateX(0) rotate(var(--rot-start, -10deg)) scale(0.92);
+      opacity: 0;
+    }
+    12% {
+      opacity: var(--h-op, 0.85);
+    }
+    50% {
+      transform: translateY(-55vh) translateX(var(--sway, 18px)) rotate(var(--rot-mid, 8deg)) scale(1);
+    }
+    88% {
+      opacity: var(--h-op, 0.85);
+    }
+    100% {
+      transform: translateY(-118vh) translateX(calc(var(--sway, 18px) * -0.6)) rotate(var(--rot-end, 20deg)) scale(1.06);
+      opacity: 0;
+    }
+  }
+
+  .app-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 740px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow:
+      0 20px 50px rgba(190, 24, 93, 0.11),
+      0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+
+  .hero-banner {
+    position: relative;
+    height: 225px;
+    background: linear-gradient(135deg, rgba(255, 245, 247, 0.9) 0%, rgba(255, 224, 234, 0.92) 55%, rgba(255, 209, 224, 0.9) 100%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .hero-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(244, 63, 94, 0.18);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.1);
+    z-index: 3;
+  }
+
+  .hero-badge span.heart-icon {
+    color: var(--pink-accent);
+    animation: miniBeat 1.5s ease-in-out infinite;
+  }
+
+  @keyframes miniBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+  }
+
+  .top-right-controls {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 3;
+  }
+
+  .sync-pill {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(244, 63, 94, 0.16);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+
+  .sync-dot.online {
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  }
+
+  .sync-dot.local {
+    background: #f59e0b;
+  }
+
+  .pause-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(244, 63, 94, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-main);
+    font-size: 0.82rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  .hearts-stage {
+    position: relative;
+    width: 240px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .center-heart-cluster {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatCluster 3.6s ease-in-out infinite;
+  }
+
+  @keyframes floatCluster {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-8px) scale(1.03); }
+  }
+
+  .orbit-heart {
+    position: absolute;
+    animation: orbitPulse 2.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes orbitPulse {
+    0% { transform: translate(0, 0) scale(0.95); }
+    100% { transform: translate(var(--tx, 4px), var(--ty, -6px)) scale(1.08); }
+  }
+
+  .section {
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .section:last-child {
+    border-bottom: none;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .counter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .counter-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .date-pill {
+    background: linear-gradient(135deg, #ffe0e8 0%, #ffd1de 100%);
+    color: var(--pink-accent);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(225, 29, 72, 0.14);
+  }
+
+  .couple-names {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .edit-names-btn {
+    background: #fff5f7;
+    border: 1px solid rgba(244, 63, 94, 0.16);
+    color: var(--pink-accent);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 10px;
+  }
+
+  .timer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .timer-box {
+    background: linear-gradient(180deg, #ffffff 0%, #fff7f9 100%);
+    border: 1px solid rgba(244, 63, 94, 0.14);
+    border-radius: 16px;
+    padding: 15px 8px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.04);
+  }
+
+  .timer-num {
+    font-size: 1.65rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #e11d48, #fb7185);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .compliment-card {
+    background: linear-gradient(135deg, rgba(255, 245, 247, 0.9) 0%, rgba(253, 242, 248, 0.9) 100%);
+    border: 1px solid rgba(244, 63, 94, 0.15);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .compliment-text-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-main);
+    flex: 1;
+  }
+
+  .compliment-heart {
+    color: var(--pink-accent);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .btn-soft-pink {
+    background: #ffffff;
+    color: var(--pink-accent);
+    border: 1px solid rgba(225, 29, 72, 0.2);
+    padding: 9px 15px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.06);
+    white-space: nowrap;
+  }
+
+  .photo-card-frame {
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.05);
+  }
+
+  .dual-photo-stage {
+    background: radial-gradient(circle at 50% 45%, #fff5f8 0%, #ffe3ec 100%);
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px 26px;
+    position: relative;
+  }
+
+  .circles-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    position: relative;
+    padding-top: 24px;
+  }
+
+  .floating-center-heart {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2.35rem;
+    line-height: 1;
+    color: #ef3b5b;
+    filter: drop-shadow(0 6px 12px rgba(239, 59, 91, 0.28));
+    animation: heartBeat 1.8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  @keyframes heartBeat {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.16); }
+  }
+
+  .avatar-circle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar-circle {
+    width: 146px;
+    height: 146px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 25px rgba(225, 29, 72, 0.12);
+  }
+
+  .avatar-circle.left-ring {
+    border: 4px solid #f4728c;
+  }
+
+  .avatar-circle.right-ring {
+    border: 4px solid #e11d48;
+  }
+
+  .avatar-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #9f3a54;
+    padding: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    gap: 4px;
+  }
+
+  .avatar-placeholder span.plus-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffe4ec;
+    color: #e11d48;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .avatar-circle.has-img .avatar-placeholder {
+    display: none;
+  }
+
+  .avatar-circle.has-img img {
+    display: block;
+  }
+
+  .avatar-hover-hint {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 27, 46, 0.45);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .avatar-circle.has-img:hover .avatar-hover-hint {
+    opacity: 1;
+  }
+
+  .avatar-name-tag {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #881337;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 4px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.08);
+  }
+
+  .photo-footer {
+    padding: 14px 18px;
+    background: #ffffff;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .photo-caption-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .photo-caption-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .icon-round-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff5f7;
+    border: 1px solid rgba(244, 63, 94, 0.16);
+    color: var(--pink-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .watch-form-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+
+  .watch-form-row {
+    display: grid;
+    grid-template-columns: 1fr 135px 110px auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .form-control {
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1px solid #e2d6dc;
+    background: #ffffff;
+    font-size: 16px;
+    color: var(--text-main);
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+  }
+
+  .form-control:focus {
+    border-color: var(--pink-heart);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
+  }
+
+  .note-row .form-control {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .btn-primary-pink {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+    color: #fff;
+    border: none;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.24);
+    white-space: nowrap;
+  }
+
+  .watch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .watch-card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .watch-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .watch-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .watch-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  .format-badge {
+    background: var(--pink-pill);
+    color: var(--pink-accent);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .watch-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    word-break: break-word;
+  }
+
+  .watch-card-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .hearts-rating {
+    display: flex;
+    gap: 3px;
+    font-size: 0.88rem;
+  }
+
+  .heart-on {
+    color: var(--pink-heart);
+  }
+
+  .heart-off {
+    color: #e2e8f0;
+  }
+
+  .remove-item-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #fff5f7;
+    border: none;
+    color: #9f3a54;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 27, 46, 0.48);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-box h3 {
+    font-size: 1.08rem;
+    color: var(--text-main);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 640px) {
+    body {
+      padding: max(10px, env(safe-area-inset-top)) 10px max(48px, env(safe-area-inset-bottom));
+    }
+
+    .app-wrapper {
+      border-radius: 22px;
+    }
+
+    .hero-banner {
+      height: 190px;
+    }
+
+    .hero-badge {
+      top: 12px;
+      left: 12px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .top-right-controls {
+      top: 12px;
+      right: 12px;
+    }
+
+    .pause-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    .section {
+      padding: 18px 16px;
+    }
+
+    .timer-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .timer-box {
+      padding: 12px 8px;
+      border-radius: 14px;
+    }
+
+    .timer-num {
+      font-size: 1.5rem;
+    }
+
+    .compliment-card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .btn-soft-pink {
+      width: 100%;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .dual-photo-stage {
+      min-height: 220px;
+      padding: 26px 12px 22px;
+    }
+
+    .circles-pair {
+      gap: 18px;
+      padding-top: 22px;
+    }
+
+    .floating-center-heart {
+      font-size: 2rem;
+      top: -10px;
+    }
+
+    .avatar-circle {
+      width: 124px;
+      height: 124px;
+    }
+
+    .watch-form-box {
+      padding: 14px;
+    }
+
+    .watch-form-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .watch-form-row .field-group:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .watch-form-row .btn-primary-pink {
+      grid-column: 1 / -1;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .watch-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .watch-card-right {
+      width: 100%;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(244, 63, 94, 0.14);
+    }
+  }
+
+  @media (max-width: 360px) {
+    .avatar-circle {
+      width: 108px;
+      height: 108px;
+    }
+    .circles-pair {
+      gap: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg-layer" id="heartsBgLayer">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+</div>
+
+<div class="app-wrapper">
+  <!-- 1. Hero Banner -->
+  <div class="hero-banner" id="heroBanner">
+    <div class="hero-badge">
+      <span class="heart-icon">❤</span>
+      <span id="badgeNames">Маша + Рома</span>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="sync-pill" id="syncPill" title="Нажмите, чтобы обновить из облака" onclick="manualRefresh()">
+        <span class="sync-dot local" id="syncDot"></span>
+        <span id="syncText">Подключение...</span>
+      </div>
+      <button type="button" class="pause-btn" id="pauseBtn" title="Пауза / Старт анимации">❚❚</button>
+    </div>
+
+    <div class="hearts-stage">
+      <div class="center-heart-cluster">
+        <svg width="210" height="130" viewBox="0 0 210 130">
+          <defs>
+            <radialGradient id="mainHeartGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff8fa3"/>
+              <stop offset="45%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </radialGradient>
+            <radialGradient id="subHeartGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffb3c1"/>
+              <stop offset="55%" stop-color="#fb7185"/>
+              <stop offset="100%" stop-color="#be123c"/>
+            </radialGradient>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#9f1239" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+
+          <g class="orbit-heart" style="--tx: -5px; --ty: -4px;">
+            <path fill="url(#subHeartGrad)" opacity="0.88" transform="translate(52, 42) rotate(-18) scale(0.34)"
+              d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
+          </g>
+          <g class="orbit-heart" style="--tx: 6px; --ty: 5px;">
+            <path fill="url(#subHeartGrad)" opacity="0.88" transform="translate(128, 52) rotate(22) scale(0.32)"
+              d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
+          </g>
+          <circle cx="46" cy="66" r="5" fill="#fb7185" opacity="0.65"/>
+          <circle cx="162" cy="44" r="4.5" fill="#f43f5e" opacity="0.7"/>
+          <circle cx="152" cy="76" r="6" fill="#fda4af" opacity="0.75"/>
+
+          <path filter="url(#softShadow)" fill="url(#mainHeartGrad)" transform="translate(72, 28) rotate(-8) scale(0.68)"
+            d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Relationship Counter -->
+  <div class="section">
+    <div class="counter-header">
+      <div class="counter-left">
+        <span class="date-pill">Вместе с 24.12.2026</span>
+        <span class="couple-names" id="headerNames">Маша &amp; Рома</span>
+      </div>
+      <button type="button" class="edit-names-btn" onclick="openNamesModal()">✎ Имена</button>
+    </div>
+
+    <div class="timer-grid">
+      <div class="timer-box">
+        <div class="timer-num" id="tDays">0</div>
+        <div class="timer-label" id="lDays">дней</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-num" id="tHours">0</div>
+        <div class="timer-label" id="lHours">часов</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-num" id="tMinutes">0</div>
+        <div class="timer-label" id="lMinutes">минут</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-num" id="tSeconds">0</div>
+        <div class="timer-label" id="lSeconds">секунд</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Compliment Bar -->
+  <div class="section">
+    <div class="compliment-card">
+      <div class="compliment-text-wrap">
+        <span class="compliment-heart">❤</span>
+        <span id="complimentText">«С тобой даже самый обычный вечер становится особенным»</span>
+      </div>
+      <button type="button" class="btn-soft-pink" onclick="nextCompliment()">Ещё комплимент</button>
+    </div>
+  </div>
+
+  <!-- 4. Dual Circle Photos -->
+  <div class="section">
+    <div class="section-heading">
+      <div class="section-title">
+        <span style="color: var(--pink-accent);">📸</span>
+        <span>Наше совместное фото</span>
+      </div>
+    </div>
+
+    <div class="photo-card-frame">
+      <div class="dual-photo-stage">
+        <div class="circles-pair">
+          <div class="floating-center-heart">❤</div>
+
+          <div class="avatar-circle-wrap">
+            <div class="avatar-circle left-ring" id="circleLeft" onclick="document.getElementById('fileLeft').click()" title="Выбрать фото">
+              <div class="avatar-placeholder">
+                <span class="plus-icon">+</span>
+                <span>Фото</span>
+              </div>
+              <img id="imgLeft" alt="Фото 1">
+              <div class="avatar-hover-hint">Заменить</div>
+            </div>
+            <span class="avatar-name-tag" id="tagName1">Маша</span>
+            <input type="file" id="fileLeft" accept="image/*" style="display: none;">
+          </div>
+
+          <div class="avatar-circle-wrap">
+            <div class="avatar-circle right-ring" id="circleRight" onclick="document.getElementById('fileRight').click()" title="Выбрать фото">
+              <div class="avatar-placeholder">
+                <span class="plus-icon">+</span>
+                <span>Фото</span>
+              </div>
+              <img id="imgRight" alt="Фото 2">
+              <div class="avatar-hover-hint">Заменить</div>
+            </div>
+            <span class="avatar-name-tag" id="tagName2">Рома</span>
+            <input type="file" id="fileRight" accept="image/*" style="display: none;">
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-footer">
+        <div>
+          <div class="photo-caption-title" id="photoCaptionTitle">Наше любимое совместное фото</div>
+          <div class="photo-caption-sub" id="photoCaptionSub">24.12.2026 • Маша и Рома</div>
+        </div>
+        <button type="button" class="icon-round-btn" title="Изменить подпись" onclick="openCaptionModal()">✎</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Watched Together -->
+  <div class="section">
+    <div class="section-heading">
+      <div class="section-title">
+        <span style="color: var(--pink-accent);">🎬</span>
+        <span>Что мы смотрели вместе</span>
+      </div>
+    </div>
+
+    <form id="watchForm" class="watch-form-box">
+      <div class="watch-form-row">
+        <div class="field-group">
+          <label class="field-label" for="movieTitle">Фильм или сериал</label>
+          <input type="text" id="movieTitle" class="form-control" placeholder="Например, Твоё имя" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="movieFormat">Формат</label>
+          <select id="movieFormat" class="form-control">
+            <option value="Фильм">Фильм</option>
+            <option value="Сериал">Сериал</option>
+            <option value="Аниме">Аниме</option>
+            <option value="Мультфильм">Мультфильм</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="movieRating">Оценка</label>
+          <select id="movieRating" class="form-control">
+            <option value="5">5 / 5</option>
+            <option value="4">4 / 5</option>
+            <option value="3">3 / 5</option>
+            <option value="2">2 / 5</option>
+            <option value="1">1 / 5</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary-pink">+ Добавить</button>
+      </div>
+      <div class="note-row">
+        <input type="text" id="movieNote" class="form-control" placeholder="Короткая заметка о просмотре (необязательно)...">
+      </div>
+    </form>
+
+    <div class="watch-list" id="watchList"></div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-backdrop" id="namesModal">
+  <div class="modal-box">
+    <h3>Изменить имена</h3>
+    <input type="text" id="inputName1" class="form-control" placeholder="Первое имя" value="Маша">
+    <input type="text" id="inputName2" class="form-control" placeholder="Второе имя" value="Рома">
+    <div class="modal-actions">
+      <button type="button" class="btn-soft-pink" onclick="closeModal('namesModal')">Отмена</button>
+      <button type="button" class="btn-primary-pink" onclick="saveNames()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="captionModal">
+  <div class="modal-box">
+    <h3>Подпись к фотографии</h3>
+    <input type="text" id="inputCaption" class="form-control" placeholder="Наше любимое совместное фото">
+    <div class="modal-actions">
+      <button type="button" class="btn-soft-pink" onclick="closeModal('captionModal')">Отмена</button>
+      <button type="button" class="btn-primary-pink" onclick="saveCaption()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const JSONBIN_BIN_ID = "6b31480f27a63f3294dd06f2";
+  const JSONBIN_MASTER_KEY = "$2a$10$GZ0EiRT7F/IPsG6vLotjSeN/mBndvFm93cXrgKmk9411LVOhL/Itu";
+
+  const isCloudConfigured =
+    !JSONBIN_BIN_ID.includes("ВСТАВЬ_СЮДА") &&
+    !JSONBIN_MASTER_KEY.includes("ВСТАВЬ_СЮДА");
+
+  const syncDot = document.getElementById("syncDot");
+  const syncText = document.getElementById("syncText");
+
+  let appState = {
+    updatedAt: 0,
+    name1: localStorage.getItem("love_name1") || "Маша",
+    name2: localStorage.getItem("love_name2") || "Рома",
+    caption: localStorage.getItem("love_photo_caption") || "Наше любимое совместное фото",
+    avatarLeft: localStorage.getItem("love_avatar_left") || "",
+    avatarRight: localStorage.getItem("love_avatar_right") || "",
+    movies: JSON.parse(localStorage.getItem("love_movies_v2") || "null") || [
+      { title: "Ла-Ла Ленд", format: "Фильм", rating: 5, note: "Танцы под звёздами и любимый саундтрек" },
+      { title: "Очень странные дела", format: "Сериал", rating: 5, note: "Смотрели вечерами с горячим какао" },
+      { title: "Вечное сияние чистого разума", format: "Фильм", rating: 5, note: "Один из самых трогательных фильмов" }
+    ]
+  };
+
+  function persistLocal() {
+    try {
+      localStorage.setItem("love_name1", appState.name1);
+      localStorage.setItem("love_name2", appState.name2);
+      localStorage.setItem("love_photo_caption", appState.caption);
+      if (appState.avatarLeft) localStorage.setItem("love_avatar_left", appState.avatarLeft);
+      if (appState.avatarRight) localStorage.setItem("love_avatar_right", appState.avatarRight);
+      localStorage.setItem("love_movies_v2", JSON.stringify(appState.movies));
+    } catch (e) {
+      console.warn("Local storage quota warning", e);
+    }
+  }
+
+  async function pushState() {
+    appState.updatedAt = Date.now();
+    persistLocal();
+    renderAll();
+
+    if (!isCloudConfigured) return;
+
+    syncText.textContent = "Сохранение...";
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": JSONBIN_MASTER_KEY
+        },
+        body: JSON.stringify(appState)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      syncDot.className = "sync-dot online";
+      syncText.textContent = "Онлайн";
+    } catch (err) {
+      console.error("Cloud save error:", err);
+      syncDot.className = "sync-dot local";
+      syncText.textContent = "Ошибка сети";
+    }
+  }
+
+  async function pullState(isInitial = false) {
+    if (!isCloudConfigured) return;
+    if (isInitial) syncText.textContent = "Подключение...";
+
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+        headers: {
+          "X-Master-Key": JSONBIN_MASTER_KEY
+        }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json();
+      const record = json.record;
+
+      syncDot.className = "sync-dot online";
+      syncText.textContent = "Онлайн";
+
+      if (record && record.name1) {
+        if (!appState.updatedAt || (record.updatedAt && record.updatedAt > appState.updatedAt)) {
+          appState = {
+            updatedAt: record.updatedAt || Date.now(),
+            name1: record.name1 || "Маша",
+            name2: record.name2 || "Рома",
+            caption: record.caption || "Наше любимое совместное фото",
+            avatarLeft: record.avatarLeft || "",
+            avatarRight: record.avatarRight || "",
+            movies: Array.isArray(record.movies) ? record.movies : []
+          };
+          persistLocal();
+          renderAll();
+        }
+      } else if (isInitial) {
+        await pushState();
+      }
+    } catch (err) {
+      console.error("Cloud fetch error:", err);
+      syncDot.className = "sync-dot local";
+      syncText.textContent = "Локально";
+    }
+  }
+
+  function manualRefresh() {
+    if (isCloudConfigured) {
+      pullState(true);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function renderAll() {
+    document.getElementById("badgeNames").textContent = `${appState.name1} + ${appState.name2}`;
+    document.getElementById("headerNames").textContent = `${appState.name1} & ${appState.name2}`;
+    document.getElementById("tagName1").textContent = appState.name1;
+    document.getElementById("tagName2").textContent = appState.name2;
+    document.getElementById("photoCaptionTitle").textContent = appState.caption;
+    document.getElementById("photoCaptionSub").textContent = `24.12.2026 • ${appState.name1} и ${appState.name2}`;
+
+    const circleLeft = document.getElementById("circleLeft");
+    const imgLeft = document.getElementById("imgLeft");
+    if (appState.avatarLeft) {
+      imgLeft.src = appState.avatarLeft;
+      circleLeft.classList.add("has-img");
+    } else {
+      circleLeft.classList.remove("has-img");
+    }
+
+    const circleRight = document.getElementById("circleRight");
+    const imgRight = document.getElementById("imgRight");
+    if (appState.avatarRight) {
+      imgRight.src = appState.avatarRight;
+      circleRight.classList.add("has-img");
+    } else {
+      circleRight.classList.remove("has-img");
+    }
+
+    const container = document.getElementById("watchList");
+    container.innerHTML = "";
+    (appState.movies || []).forEach((m, idx) => {
+      let heartsHtml = "";
+      for (let i = 1; i <= 5; i++) {
+        heartsHtml += `<span class="${i <= m.rating ? "heart-on" : "heart-off"}">❤</span>`;
+      }
+      const card = document.createElement("div");
+      card.className = "watch-card";
+      card.innerHTML = `
+        <div class="watch-card-main">
+          <div class="watch-title-line">
+            <span class="watch-title">${escapeHtml(m.title)}</span>
+            <span class="format-badge">${escapeHtml(m.format)}</span>
+          </div>
+          ${m.note ? `<div class="watch-desc">${escapeHtml(m.note)}</div>` : ""}
+        </div>
+        <div class="watch-card-right">
+          <div class="hearts-rating">${heartsHtml}</div>
+          <button type="button" class="remove-item-btn" title="Удалить">✕</button>
+        </div>
+      `;
+      card.querySelector(".remove-item-btn").addEventListener("click", () => {
+        appState.movies.splice(idx, 1);
+        pushState();
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function openNamesModal() {
+    document.getElementById("inputName1").value = appState.name1;
+    document.getElementById("inputName2").value = appState.name2;
+    document.getElementById("namesModal").classList.add("open");
+  }
+
+  function saveNames() {
+    const n1 = document.getElementById("inputName1").value.trim();
+    const n2 = document.getElementById("inputName2").value.trim();
+    if (n1 && n2) {
+      appState.name1 = n1;
+      appState.name2 = n2;
+      pushState();
+    }
+    closeModal("namesModal");
+  }
+
+  function openCaptionModal() {
+    document.getElementById("inputCaption").value = appState.caption;
+    document.getElementById("captionModal").classList.add("open");
+  }
+
+  function saveCaption() {
+    const val = document.getElementById("inputCaption").value.trim();
+    if (val) {
+      appState.caption = val;
+      pushState();
+    }
+    closeModal("captionModal");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function bindAvatar(inputId, stateField) {
+    document.getElementById(inputId).addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 360;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          appState[stateField] = canvas.toDataURL("image/jpeg", 0.78);
+          pushState();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  bindAvatar("fileLeft", "avatarLeft");
+  bindAvatar("fileRight", "avatarRight");
+
+  document.getElementById("watchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const titleEl = document.getElementById("movieTitle");
+    const formatEl = document.getElementById("movieFormat");
+    const ratingEl = document.getElementById("movieRating");
+    const noteEl = document.getElementById("movieNote");
+
+    const title = titleEl.value.trim();
+    if (!title) return;
+
+    if (!Array.isArray(appState.movies)) appState.movies = [];
+    appState.movies.unshift({
+      title,
+      format: formatEl.value,
+      rating: Number(ratingEl.value),
+      note: noteEl.value.trim()
+    });
+    titleEl.value = "";
+    noteEl.value = "";
+    pushState();
+  });
+
+  const compliments = [
+    "«С тобой даже самый обычный вечер становится особенным»",
+    "«Каждая минута рядом с тобой — моё любимое время»",
+    "«Ты умеешь сделать так, чтобы на душе сразу стало тепло и спокойно»",
+    "«Лучшее решение в жизни — быть рядом с тобой с 24.12.2026»",
+    "«Обожаю наши разговоры, смех и все маленькие моменты вдвоём»"
+  ];
+  let cIndex = 0;
+  function nextCompliment() {
+    cIndex = (cIndex + 1) % compliments.length;
+    document.getElementById("complimentText").textContent = compliments[cIndex];
+  }
+
+  let isPaused = false;
+  document.getElementById("pauseBtn").addEventListener("click", () => {
+    isPaused = !isPaused;
+    document.body.classList.toggle("paused", isPaused);
+    document.getElementById("pauseBtn").textContent = isPaused ? "▶" : "❚❚";
+  });
+
+  const startDate = new Date(2026, 11, 24, 0, 0, 0);
+  function plural(n, forms) {
+    n = Math.abs(n) % 100;
+    const n1 = n % 10;
+    if (n > 10 && n < 20) return forms[2];
+    if (n1 > 1 && n1 < 5) return forms[1];
+    if (n1 === 1) return forms[0];
+    return forms[2];
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const diff = Math.abs(now - startDate);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / 1000 / 60) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("tDays").textContent = days;
+    document.getElementById("tHours").textContent = hours;
+    document.getElementById("tMinutes").textContent = minutes;
+    document.getElementById("tSeconds").textContent = seconds;
+
+    document.getElementById("lDays").textContent = plural(days, ["день", "дня", "дней"]);
+    document.getElementById("lHours").textContent = plural(hours, ["час", "часа", "часов"]);
+    document.getElementById("lMinutes").textContent = plural(minutes, ["минута", "минуты", "минут"]);
+    document.getElementById("lSeconds").textContent = plural(seconds, ["секунда", "секунды", "секунд"]);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  (function initBackgroundHearts() {
+    const layer = document.getElementById("heartsBgLayer");
+    const isMobile = window.innerWidth <= 640;
+    const count = isMobile ? 16 : 26;
+    const palettes = [
+      { top: "#ffb3c6", mid: "#ff4d7d", bot: "#b51748" },
+      { top: "#ffc8dd", mid: "#ff7597", bot: "#c9184a" },
+      { top: "#ffccd5", mid: "#fb6f92", bot: "#a4133c" }
+    ];
+
+    for (let i = 0; i < count; i++) {
+      const heart = document.createElement("div");
+      heart.className = "bg-heart";
+      const p = palettes[i % palettes.length];
+      const gradId = `bgHeartGrad_${i}`;
+      const size = isMobile ? Math.floor(Math.random() * 44) + 22 : Math.floor(Math.random() * 68) + 26;
+      const isBlur = size > (isMobile ? 54 : 74) || Math.random() < 0.25;
+
+      heart.style.width = size + "px";
+      heart.style.height = size + "px";
+      heart.style.left = (Math.random() * 98) + "%";
+      heart.style.animationDuration = (Math.random() * 14 + 13) + "s";
+      heart.style.animationDelay = (-Math.random() * 24) + "s";
+      heart.style.setProperty("--h-op", isBlur ? "0.52" : "0.82");
+      heart.style.setProperty("--sway", (Math.random() * 36 - 18).toFixed(1) + "px");
+      heart.style.setProperty("--rot-start", (Math.random() * 30 - 15).toFixed(0) + "deg");
+      heart.style.setProperty("--rot-mid", (Math.random() * 30 - 15).toFixed(0) + "deg");
+      heart.style.setProperty("--rot-end", (Math.random() * 40 - 20).toFixed(0) + "deg");
+      heart.style.filter = isBlur ? "blur(3.5px)" : "drop-shadow(0 6px 12px rgba(201, 24, 74, 0.16))";
+
+      heart.innerHTML = `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="${gradId}" cx="34%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="${p.top}"/>
+              <stop offset="48%" stop-color="${p.mid}"/>
+              <stop offset="100%" stop-color="${p.bot}"/>
+            </radialGradient>
+          </defs>
+          <path fill="url(#${gradId})" d="M50 88 C22 68 8 50 8 32 C8 18 19 8 32 8 C41 8 47 13 50 19 C53 13 59 8 68 8 C81 8 92 18 92 32 C92 50 78 68 50 88 Z"/>
+          <ellipse cx="30" cy="26" rx="8" ry="4.5" transform="rotate(-32 30 26)" fill="rgba(255,255,255,0.45)"/>
+        </svg>
+      `;
+      layer.appendChild(heart);
+    }
+  })();
+
+  renderAll();
+  if (isCloudConfigured) {
+    pullState(true);
+    setInterval(() => pullState(false), 12000);
+  }
+</script>
+</body>
+</html>
